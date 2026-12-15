@@ -22,9 +22,7 @@
   ['Витрины','/arenda-vitrin/','M5 2h14v19H5ZM5 8h14M5 15h14M9 11h1m3-6h2'],
   ['Тканевые стенды','/tkanevye-stendy/','M4 21V4q4-4 8 0t8 0v12q-4 4-8 0t-8 0'],
   ['Аренда ферм','/arenda-ferm/','M2 7h20v10H2zM2 7l5 10 5-10 5 10 5-10'],
-  ['Мебель для выставок','/arenda-mebeli-dlya-vystavki/','M2 9h20v3H2zM5 12v9m14-9v9'],
-  ['Вопросы','#faq','M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01'],
-  ['Эскиз и смета','#final','M5 2h14v20H5ZM9 7h6M9 12h6M9 17h3']
+  ['Мебель для выставок','/arenda-mebeli-dlya-vystavki/','M2 9h20v3H2zM5 12v9m14-9v9']
  ];
  function item(label,path){
   return '<svg aria-hidden="true" fill="none" width="20" height="20" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="'+path+'"/></svg><span>'+label+'</span>';
