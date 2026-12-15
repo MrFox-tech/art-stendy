@@ -328,7 +328,7 @@ $('#warehouseTabs').onclick=event=>{
  if(!tab)return;
  const key=tab.dataset.photo;
  $('#warehousePhoto').src='media/showcase/'+key+'.jpg';
- $('#warehousePhoto').alt={hall:'Стеллажи и конструкции на складе Арт Актив',chairs:'Стулья из парка аренды',trusses:'Круговые фермы на складе'}[key];
+ $('#warehousePhoto').alt={hall:'Стеллажи и конструкции на нашем складе',chairs:'Стулья на нашем складе',trusses:'Круговые фермы на складе'}[key];
  for(const choice of $('#warehouseTabs').children)choice.setAttribute('aria-pressed',choice===tab);
 };
 // The slider reveals two independent views without stretching either one.
@@ -444,7 +444,7 @@ $('#similar').onclick=()=>{
 };
 const points={
  frame:['Конструкции с нашего склада','Каркас можно арендовать на время выставки. Подберём размер, напечатаем вашу графику и заберём конструкцию после мероприятия.','Перейти в конструктор'],
- tv:['Техника Арт Актив','Экраны и оборудование принадлежат нам. Посмотрите, как будет выглядеть экран на вашем стенде и сколько он добавит к аренде.','Показать стенд с экраном'],
+ tv:['Экраны в аренду','Добавьте экран в конструкторе, чтобы увидеть его на стенде и узнать стоимость аренды.','Показать стенд с экраном'],
  set:['Собственный парк мебели','Столы, стулья, кресла, диваны и стойки сдаём вместе со стендом. Часть позиций включаем без доплаты. В демо это стол и два стула.','Посмотреть мебель']
 };
 document.querySelectorAll('[data-point]').forEach(button=>button.onclick=()=>{

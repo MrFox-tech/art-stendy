@@ -63,7 +63,7 @@
  // The demo does not add its sample quotes to the live cart.
  for(const a of frame.querySelectorAll('[data-meals-cart]')){
   a.removeAttribute('aria-haspopup');a.href=base+'/mycart/';a.target='_blank';a.rel='noopener';
-  a.title='Корзина Арт Актив';a.setAttribute('aria-label','Корзина');
+  a.title='Корзина';a.setAttribute('aria-label','Корзина');
   a.querySelector('.cart-count').hidden=true;
  }
  const menu=get('.drawer-menu'),menuButton=get('.header__btn'),mobile=get('.drawer-mobile__tabs-wrapper');
@@ -184,7 +184,7 @@
    const notice=document.createElement('dialog');
    notice.className='dev-notice';
    const label=form.dataset.previewForm==='callback'?'Обратный звонок':'Подписка на рассылку';
-   notice.innerHTML='<b>'+label+'</b><p>В макете отправка отключена.</p><button type="button">Закрыть</button><a href="'+base+'/kontakty/">Контакты Арт Актив</a>';
+   notice.innerHTML='<b>'+label+'</b><p>В макете отправка отключена.</p><button type="button">Закрыть</button><a href="'+base+'/kontakty/">Наши контакты</a>';
    document.body.append(notice);
    notice.querySelector('button').onclick=()=>notice.close();
    notice.onclose=()=>notice.remove();
