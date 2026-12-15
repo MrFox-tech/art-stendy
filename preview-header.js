@@ -3,19 +3,53 @@
  const frame=document.getElementById('art-preview');
  const get=s=>frame.querySelector(s);
  const base='https://www.art-active24.ru';
- const top=get('.header'),lane=get('.header-bot__links'),bottom=get('.bot-bar');
+ const top=get('.header'),lane=document.querySelector('#standMenu').content.firstElementChild.cloneNode(true),bottom=get('.bot-bar');
 
  const footer=document.getElementById('art-footer');
  function linkStands(scope){
   for(const a of scope.querySelectorAll('a[href*="/zakazat-vystavochnyy-stend/"]')) a.href='#top';
  }
  linkStands(frame);linkStands(footer);
- const quick=get('.hbl__lane a[href="#top"]');
- if(quick) { quick.classList.add('meals-link');get('.hbl__lane').prepend(quick); }
+ get('.header-bot__links').replaceWith(lane);
+ const strip=get('.stand-tabs'),more=get('.stand-more'),list=get('#stand-list');
+ for(const a of list.querySelectorAll('a')){
+  a.href=base+a.getAttribute('href');a.target='_blank';a.rel='noopener';
+ }
+ const anchors=[...get('.stand-tabs').children,get('.stand-call')];
+ const targets=anchors.map(a=>document.querySelector(a.hash));
+ for(const a of anchors)list.firstElementChild.append(a.cloneNode(true));
+ const compact=matchMedia('(max-width:650px)');
+ function compactMenu(){
+  strip.querySelector('[href="#builder"]').textContent=compact.matches?'Конструктор':'3D-конструктор';
+  strip.querySelector('[href="#project"]').textContent=compact.matches?'Проекты':'По проекту';
+ }
+ compactMenu();
+ compact.addEventListener('change',compactMenu);
+ let active;
+ function highlight(){
+  const limit=lane.getBoundingClientRect().bottom+70;
+  let index=0;
+  targets.forEach((section,i)=>{if(section.getBoundingClientRect().top<=limit)index=i});
+  const link=anchors[index];
+  if(link===active)return;
+  active?.removeAttribute('aria-current');
+  link.setAttribute('aria-current','location');active=link;
+  if(link.parentElement===strip)strip.scrollLeft=index===0?0:link.offsetLeft-strip.offsetLeft-(strip.clientWidth-link.offsetWidth)/2;
+ }
+ function toggleList(show){
+  list.hidden=!show;more.setAttribute('aria-expanded',show);
+ }
+ more.onclick=()=>toggleList(list.hidden);
+ document.addEventListener('click',event=>{if(!more.contains(event.target))toggleList(false)});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!list.hidden){toggleList(false);more.focus()}});
+ document.addEventListener('focusin',event=>{if(!lane.contains(event.target))toggleList(false)});
+ window.addEventListener('scroll',highlight,{passive:true});
+ window.addEventListener('resize',()=>{active?.removeAttribute('aria-current');active=null;highlight()});
+ highlight();
  function measure(){
   const css=document.documentElement.style;
   if(lane.offsetHeight)css.setProperty('--art-frame-height',top.offsetHeight+'px');
-  css.setProperty('--art-sticky',Math.ceil(get('.header__inner').getBoundingClientRect().bottom)+'px');
+  if(lane.offsetHeight)css.setProperty('--art-sticky',Math.ceil(lane.getBoundingClientRect().bottom)+'px');
   css.setProperty('--art-bottom',bottom.offsetHeight+'px');
  }
  const observer=new ResizeObserver(measure);
@@ -37,7 +71,7 @@
   linkStands(menu);
   addLinks(menu);
  }).catch(()=>{
-  for(const id of ['#TopMenuNewVersion','#TopMenuNewVersionMob'])get(id).append(get('.hbl__lane').cloneNode(true));
+  for(const id of ['#TopMenuNewVersion','#TopMenuNewVersionMob'])get(id).append(strip.cloneNode(true));
  });
  function closeMenus(){
   menu.classList.remove('drawer-menu--open');

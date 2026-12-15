@@ -151,6 +151,21 @@ const stock=[
 ];
 $('#stock').innerHTML=stock.map(([id,name,url])=>'<a href="https://www.art-active24.ru/'+url+'/" target="_blank" rel="noopener"><img src="media/m'+id+'.jpg" loading="lazy" alt="">'+name+' ↗</a>').join('');
 $('#getset').onclick=()=>{state.set=true;state.lounge=false;selected=-1;refresh();$('#builder').scrollIntoView()};
+const trusses=[
+ ['portal','Входной портал из ферм','Обозначим вход в экспозицию. На верхней перекладине разместим название бренда, по бокам поставим свет.'],
+ ['perimeter','Фермы по периметру островного стенда','Поднимем свет и вывеску над зоной презентации. Оставим проходы открытыми для посетителей с разных сторон.'],
+ ['ring','Кольцевая ферма с круговой вывеской','Круговая вывеска поможет найти стенд из разных проходов. Возможность подвеса проверим с площадкой.']
+];
+let trussIndex=0;
+function selectTruss(i){
+ trussIndex=i;
+ const [file,alt,copy]=trusses[i];
+ $('#trussImage').src='media/'+file+'.png';$('#trussImage').alt=alt;
+ $('#trussText').textContent=copy;
+ [...$('#trussTypes').children].forEach((button,n)=>button.setAttribute('aria-pressed',n===i));
+}
+[...$('#trussTypes').children].forEach((button,i)=>button.onclick=()=>selectTruss(i));
+selectTruss(0);
 const ideas=[
  ['Остров','Открыт со всех сторон','Расположим демонстрацию в центре, а переговоры и хранение уберём из потока гостей.','mkn-1','Визуализация'],
  ['Два этажа','Переговоры над экспозицией','Оставим первый этаж для демонстрации продукта. Возможность второго этажа проверим по требованиям площадки.','cnc-1','Визуализация'],
@@ -190,6 +205,7 @@ document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-lead]');
  if(btn){
   let copy='Уточним дату, площадь и предложим подходящий комплект.';
+  if(btn.closest('#truss'))copy=trusses[trussIndex][1]+'. Уточним размеры площадки, оборудование и условия монтажа. Подготовим эскиз и отдельную смету аренды.';
   if(btn.closest('#project'))copy=ideas[idea][0]+'. После звонка подготовим проектное предложение с эскизом, планировкой и сметой аренды.';
   if(btn.closest('#builder'))copy=size(state)+', '+materials[state.wall][0]+' · '+money(quote(state).total)+' за мероприятие. Уточним сроки, монтаж и доставку.';
   if(btn.closest('#furniture'))copy='Проверим свободную мебель и уточним, какие позиции войдут в аренду без доплаты.';

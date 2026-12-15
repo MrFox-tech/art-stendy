@@ -6,23 +6,41 @@ body::-webkit-scrollbar-thumb{background-color:#706eb8;border-radius:5px}
 :root{--art-sticky:80px;--art-frame-height:118px;--art-bottom:0px}
 #art-preview{height:var(--art-frame-height)}
 #art-preview:empty{height:0}
-#art-preview .header .hbl .meals-link :is(path,span){color:#705abf!important;stroke:currentColor!important}
-#art-preview .header .hbl .meals-link span{font-weight:600;stroke:none!important}
-#art-preview .drawer-menu__tabcontent-item.meals-link span,#art-preview .drawer-mobile__tabs-content-item.meals-link span{color:#705abf;font-weight:600}
-#art-preview .drawer-mobile__tabs-content-item.meals-link{text-decoration:none}
-@media(max-width:600px){
- #art-preview .header .header-bot__links{padding-inline:10px}
- #art-preview .header .hbl,#art-preview .header .hbl__pin{gap:7px}
- #art-preview .header .hbl__lane{gap:16px;mask-image:none}
- #art-preview .header .hbl__nx{margin-left:0}
- #art-preview .header .hbl a{gap:4px}
+#art-preview .header:not(.header--active){background-color:white}
+#art-preview .stand-nav{position:relative;margin:4px auto 0;background:#f4f3f9f7;border-radius:16px;display:flex;align-items:center;gap:12px;padding:5px 8px;max-width:1268px;font:500 14px/1.25 'Golos Text',sans-serif;color:#302c41}
+#art-preview .stand-tabs{display:flex;align-items:center;flex:1;overflow-x:auto;scrollbar-width:none;white-space:nowrap;justify-content:space-between}
+#art-preview .stand-tabs::-webkit-scrollbar{display:none}
+#art-preview .stand-nav :is(a,button){border:0;background:transparent;cursor:pointer;font:inherit;color:inherit;text-decoration:none;white-space:nowrap;display:block;padding:9px 13px;border-radius:11px}
+#art-preview .stand-nav :is(a,button):hover,#art-preview .stand-nav [aria-current=location],#art-preview .stand-nav [aria-expanded=true]{color:#5d41b8;background:#e6e1fa}
+#art-preview .stand-nav .stand-more:after{content:'';display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 1px 3px 9px}
+#art-preview .stand-nav .stand-call{color:white;background:#7055c2;padding-inline:18px}
+#art-preview .stand-nav .stand-call:hover{background:#5239a8}
+#art-preview #stand-list:not([hidden]){position:absolute;top:calc(100% + 6px);right:0;display:grid;grid-template-columns:1fr 1.1fr;background:white;padding:16px;box-shadow:0 12px 40px #27194524;border-radius:18px;max-height:calc(100dvh - var(--art-sticky) - var(--art-bottom) - 18px);overflow:auto;z-index:5}
+#art-preview #stand-list .stand-call{white-space:normal;margin-top:8px}
+#art-preview #stand-list b{display:block;color:#6449b4;font-weight:600;margin:6px 12px 10px}
+#art-preview:has(.drawer-menu--open) .stand-nav{display:none}
+@media(max-width:1140px){
+ #art-preview .stand-nav{font-size:13px;gap:4px}
+ #art-preview .stand-nav :is(a,button){padding-inline:10px}
+ #art-preview .stand-tabs a:first-child{display:none}
 }
-@media(max-width:389px){
- #art-preview .hbl__pin>a svg,#art-preview .hbl-dd>a svg{display:none}
+@media(max-width:930px){
+ #art-preview .stand-tabs{mask-image:linear-gradient(to right,#000 calc(100% - 14px),transparent);padding-right:14px}
+ #art-preview .stand-nav{padding:3px 5px}
+ #art-preview .stand-nav :is(a,button){padding-inline:9px}
 }
-@media(max-width:345px){
- #art-preview .header .header-bot__links{padding-inline:6px}
- #art-preview .header .hbl a span{font-size:11px!important}
+@media(max-width:650px){
+ #art-preview .stand-nav{font-size:12px;border-radius:12px;gap:2px}
+ #art-preview .stand-nav>.stand-call{display:none}
+ #art-preview .stand-tabs a[href="#furniture"]{order:1}
+ #art-preview .stand-tabs a[href="#factory"],#art-preview .stand-tabs a[href="#faq"]{order:2}
+ #art-preview .stand-tabs{padding-right:10px}
+ #art-preview .stand-nav .stand-tabs a{padding-inline:7px}
+ #art-preview .stand-nav .stand-more{font-weight:600;color:#6144b8;background:#eae5ff}
+ #art-preview .stand-nav :is(a,button){padding:9px 8px}
+ #art-preview #stand-list:not([hidden]){width:100%;padding:10px 4px;grid-template-columns:1fr 1fr}
+ #art-preview #stand-list :is(a,b){white-space:normal;overflow-wrap:anywhere}
+ #art-preview #stand-list b{margin-inline:8px}
 }
 #art-footer{padding-bottom:var(--art-bottom)}
 #obedy #top{scroll-margin-top:var(--art-frame-height)}

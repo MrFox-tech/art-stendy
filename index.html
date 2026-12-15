@@ -19,6 +19,31 @@
 </head>
 <body>
 <div id="art-preview" class="art-frame"></div>
+<template id="standMenu">
+ <nav class="stand-nav" aria-label="Выставочные стенды">
+  <div class="stand-tabs">
+   <a href="#top">Выставочные стенды</a>
+   <a href="#builder">3D-конструктор</a>
+   <a href="#furniture">Мебель</a>
+   <a href="#project">По проекту</a>
+   <a href="#truss">Фермы</a>
+   <a href="#factory">Производство</a>
+   <a href="#faq">Вопросы</a>
+  </div>
+  <button type="button" aria-expanded="false" aria-controls="stand-list" class="stand-more">Каталог</button>
+  <a class="stand-call" href="#final">Запросить эскиз</a>
+  <div id="stand-list" hidden>
+   <div><b>Разделы страницы</b></div>
+   <div><b>Каталог Арт Актив ↗</b>
+    <a href="/mobilnye-stendy/">Мобильные стенды</a><a href="/bannernye-stendy/">Баннерные стенды</a>
+    <a href="/tkanevye-stendy/">Тканевые стенды</a><a href="/kupit-roll-apy/">Ролл-апы</a>
+    <a href="/pop-ap-stendy-kupit/">Поп-апы</a><a href="/arenda-pressvolla/">Пресс-воллы</a>
+    <a href="/promo-stoyki/">Промостойки</a><a href="/arenda-vitrin/">Витрины</a>
+    <a href="/arenda-ferm/">Аренда ферм</a><a href="/arenda-mebeli-dlya-vystavki/">Мебель для выставок</a>
+   </div>
+  </div>
+ </nav>
+</template>
 <main id="top">
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -92,6 +117,19 @@
  </div>
  <figure><img id="example" alt="" loading="lazy"><figcaption id="caption"></figcaption><div><button id="prev" aria-label="Предыдущий пример">←</button><button id="next" aria-label="Следующий пример">→</button></div></figure>
 </section>
+<section class="block truss" id="truss">
+ <div class="truss-stage"><img id="trussImage" width="1200" height="800" loading="lazy" src="media/portal.png" alt="Входной портал из ферм"></div>
+ <div class="truss-copy">
+  <div class="over">Крупные стенды</div>
+  <h2>Фермы для больших конструкций</h2>
+  <p>Сдаём в аренду собственные алюминиевые фермы. На них размещаем свет, экраны и крупную графику над стендом.</p>
+  <div id="trussTypes" aria-label="Форма конструкции">
+   <button aria-pressed="true">Портал</button><button aria-pressed="false">Периметр</button><button aria-pressed="false">Кольцо</button>
+  </div>
+  <p id="trussText" aria-live="polite"></p>
+  <div class="buttons"><button class="btn" data-lead="Обсудить конструкцию">Запросить эскиз <svg><use href="#arrow"/></svg></button><a href="https://www.art-active24.ru/arenda-ferm/" target="_blank" rel="noopener" class="link">Каталог ферм ↗</a></div>
+ </div>
+</section>
 <section id="factory" class="block">
  <div class="over">Собственное производство</div><h2>Что делаем сами</h2>
  <div class="factory-grid">
@@ -101,7 +139,7 @@
   <article><img src="media/svet-bukvy-ar.jpg" alt="Световые буквы" loading="lazy"><h3>Макеты и объёмные буквы</h3><p>Моделируем детали, собираем вывески с подсветкой.</p></article>
  </div>
 </section>
-<section class="block faq">
+<section class="block faq" id="faq">
  <h2>Вопросы об аренде</h2>
  <details><summary>Чем баннер отличается от Octanorm и ДСП?</summary><p>Баннер натягиваем на каркас. Это самый доступный вариант для крупной графики без стыков. У Octanorm панели разделены алюминиевыми стойками. ДСП подойдёт для объёмных деталей и индивидуальной отделки. В конструкторе можно сравнить все три варианта при одной планировке.</p></details>
  <details><summary>Можно взять в аренду только мобильный стенд?</summary><p>Да. Для небольшой зоны можно подобрать ролл-ап, поп-ап или пресс-волл с промостойкой. Для встреч добавим стол, стулья и буклетницу.</p></details>
