@@ -8,19 +8,24 @@
 <meta name="description" content="Соберите выставочный стенд в 3D и узнайте стоимость аренды. Собственный парк мебели и техники, производство декора и застройка по проекту в Москве.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="dev-frame/frame.css?v=1f1485013250">
-<link rel="stylesheet" href="preview-header.css?v=1df44357fffa">
-<link rel="stylesheet" href="style.css?v=2dd34b458bbf">
+<link rel="stylesheet" href="preview-header.css?v=0457dd8cfa8f">
+<link rel="stylesheet" href="style.css?v=597c5799bbc2">
 <script defer src="dev-frame/frame.js?v=574396e8d2f5"></script>
 <script defer src="dev-frame/navigation.js?v=3694f8f8284c"></script>
-<script defer src="preview-header.js?v=7858be896327"></script>
+<script defer src="preview-header.js?v=4c4d24f6d3d6"></script>
 <script defer src="three.min.js?v=170c6789f432"></script>
 <script defer src="scene.js?v=51eb99557914"></script>
-<script defer src="app.js?v=80cc24bf7d4e"></script>
+<script defer src="app.js?v=f03263405fea"></script>
 </head>
 <body>
 <div id="art-preview" class="art-frame"></div>
 <main id="top">
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="plusIcon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="expandIcon" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="slideIcon" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+<symbol id="turnIcon" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.8 7.3M4 4v6h6"/></symbol>
+<symbol id="pencilIcon" viewBox="0 0 24 24"><path d="m3 16 13-13 5 5-13 13H3zm10-10 5 5M3 16l5 5"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 <symbol id="phone" viewBox="0 0 24 24"><path d="m3 4 4-2 4 6-3 3q2 3 5 5l3-3 6 4-2 4C13 24 0 11 3 4Z"/></symbol>
 <symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 2 7.5v10L12 23l10-5.5v-10L12 2ZM2 7.5 12 13l10-5.5M12 13v10"/></symbol>
@@ -43,9 +48,9 @@
  <div class="hero-scene">
   <div class="illustration"><img src="media/hero.png" alt="Проект стенда Арт Актив с ресепшеном, подсветкой и зоной переговоров">
    <div class="hotspots" aria-label="Что принадлежит Арт Актив">
-    <button data-point="frame"><i>+</i>Свой стенд</button>
-    <button data-point="tv"><i>+</i>Своя техника</button>
-    <button data-point="set"><i>+</i>Своя мебель</button>
+    <button data-point="frame"><i><svg aria-hidden="true"><use href="#plusIcon"/></svg></i>Свой стенд</button>
+    <button data-point="tv"><i><svg aria-hidden="true"><use href="#plusIcon"/></svg></i>Своя техника</button>
+    <button data-point="set"><i><svg aria-hidden="true"><use href="#plusIcon"/></svg></i>Своя мебель</button>
    </div>
   </div>
   <button class="watch" data-video="build"><svg><use href="#play"/></svg>Как собираем стенд <small>0:20</small></button>
@@ -66,7 +71,7 @@
    <div class="view">
     <div class="view-head"><span id="area"></span><div class="tabs"><button id="persp" aria-pressed="true">3D</button><button id="plan" aria-pressed="false">План</button></div></div>
     <div id="model" tabindex="0" role="img" aria-label="Вид стенда. Для поворота используйте стрелки влево и вправо"></div>
-    <div class="turn"><button aria-label="Повернуть влево" id="left">↶</button><span><svg><use href="#rotate"/></svg>Потяните, чтобы повернуть</span><button aria-label="Повернуть вправо" id="right">↷</button></div>
+    <div class="turn"><button aria-label="Повернуть влево" id="left"><svg aria-hidden="true"><use href="#turnIcon"/></svg></button><span><svg><use href="#rotate"/></svg>Потяните, чтобы повернуть</span><button aria-label="Повернуть вправо" id="right"><svg aria-hidden="true"><use href="#turnIcon"/></svg></button></div>
    </div>
    <div class="budget">
     <div class="total">
@@ -108,36 +113,68 @@
  <div class="gift"><svg><use href="#gift"/></svg><div><h3>Стол и два стула за 0 ₽</h3><p>Пример бесплатного комплекта в конструкторе. Состав уточним на ваши даты.</p></div><button class="btn white" id="getset">Добавить в стенд <svg><use href="#arrow"/></svg></button></div>
  <div class="contact"><a href="tel:+74950326750"><svg><use href="#phone"/></svg>+7 (495) 032-67-50</a><button class="link" data-lead="Подобрать мебель к стенду">Подобрать мебель</button></div>
 </section>
-<section class="block project" id="project">
- <div class="brief">
-  <div class="over">Индивидуальная застройка</div><h2>Стенд по вашему проекту</h2>
-  <p>Сложный стенд тоже можно арендовать. Подготовим эскиз с планировкой и смету. Нестандартные детали изготовим под вас.</p>
-  <div id="ideas"></div>
-  <div id="mobileExample"></div>
-  <h3 id="ideaTitle"></h3><p id="ideaText"></p>
-  <div class="buttons project-actions">
-   <button id="similar" class="btn"><svg><use href="#cube"/></svg>Собрать похожий в 3D</button>
-   <button class="btn" data-lead="Запросить индивидуальный эскиз">Запросить индивидуальный эскиз <svg><use href="#arrow"/></svg></button>
+<section class="block project" id="project" aria-labelledby="projectTitle">
+ <div class="over">Индивидуальная застройка</div>
+ <div class="project-head">
+  <h2 id="projectTitle">Стенд по вашему проекту</h2>
+  <div class="gallery-controls">
+   <span id="projectCount"></span>
+   <button id="prev" class="round back" aria-label="Предыдущий пример"><svg><use href="#arrow"/></svg></button>
+   <button id="next" class="round" aria-label="Следующий пример"><svg><use href="#arrow"/></svg></button>
   </div>
  </div>
- <figure><img id="example" alt="" loading="lazy"><figcaption id="caption"></figcaption><div><button id="prev" aria-label="Предыдущий пример">←</button><button id="next" aria-label="Следующий пример">→</button></div></figure>
+ <div class="project-gallery">
+  <div class="project-stage">
+   <button id="zoomProject" aria-label="Увеличить изображение" aria-haspopup="dialog">
+    <img id="example" alt="" loading="lazy" draggable="false">
+    <span id="caption"></span>
+    <span class="round"><svg><use href="#expandIcon"/></svg></span>
+   </button>
+  </div>
+  <div id="ideas" aria-label="Выберите тип стенда"></div>
+  <div class="brief">
+   <div aria-live="polite">
+    <h3 id="ideaTitle"></h3><p id="ideaText"></p>
+    <div class="project-option"><svg><use href="#cube"/></svg><div><b>Дадим в аренду</b><p id="ideaRent"></p></div></div>
+    <div class="project-option"><svg><use href="#pencilIcon"/></svg><div><b>Изготовим под вас</b><p id="ideaCustom"></p></div></div>
+   </div>
+   <div class="project-actions">
+    <button class="btn" data-lead="Запросить индивидуальный эскиз">Запросить эскиз и смету <svg><use href="#arrow"/></svg></button>
+    <button id="similar" class="outline"><svg><use href="#cube"/></svg>Собрать похожий в 3D</button>
+   </div>
+  </div>
+ </div>
 </section>
 <section id="cases" class="block">
  <div class="over">Наши проекты</div><h2>Как это выглядит на площадке</h2>
- <p class="intro">Сравните схему и готовую застройку. Схемы восстановили по фотографиям с мероприятий.</p>
+ <p class="intro">Потяните разделитель, чтобы сравнить схему с готовым стендом. Схемы восстановлены по фотографиям.</p>
  <div class="case-list">
   <article data-case="diksi">
-   <div class="case-image"><img src="media/showcase/diksi.jpg" alt="Промостенд «Дикси» из модулей «Кайт» на городской площадке" loading="lazy"></div>
+   <div class="case-image"><img class="case-photo" draggable="false" src="media/showcase/diksi.jpg" alt="Промостенд «Дикси» из модулей «Кайт» на городской площадке" loading="lazy">
+    <img class="case-sketch" draggable="false" loading="lazy" src="media/showcase/diksi.svg?v=compare1#compare" alt="Схема по фотографии">
+    <span class="divider"><i><svg><use href="#slideIcon"/></svg></i></span>
+    <input type="range" min="0" max="100" value="42" aria-label="Доля схемы на изображении">
+   </div>
+   <div class="compare-mode" aria-label="Вид проекта">
+    <button data-split="100">Схема</button><button data-split="50" aria-pressed="true">Сравнить</button><button data-split="0">Фото</button>
+   </div>
    <div class="case-body"><h3>Промостенд «Дикси»</h3>
     <p>Соединили модули «Кайт» в одну промозону. Под ними разместили стойку с QR‑кодом, витрину со стаканчиками и зону выдачи кофе.</p>
-    <div><button class="outline" aria-pressed="false">Показать схему</button><a class="link" href="https://www.art-active24.ru/cases/stendy-dlya-magazina-diksi/" target="_blank" rel="noopener">Смотреть кейс ↗</a></div>
+    <div><button class="outline case-gallery" data-count="3" aria-haspopup="dialog"><svg><use href="#expandIcon"/></svg>Все фото · 3</button><a class="link" href="https://www.art-active24.ru/cases/stendy-dlya-magazina-diksi/" target="_blank" rel="noopener">Смотреть кейс <svg class="external"><use href="#arrow"/></svg></a></div>
    </div>
   </article>
   <article data-case="podium">
-   <div class="case-image"><img src="media/showcase/podium.jpg" alt="Подиум и баннеры для награждения на соревнованиях по картингу" loading="lazy"></div>
+   <div class="case-image"><img class="case-photo" draggable="false" src="media/showcase/podium.jpg" alt="Подиум и баннеры для награждения на соревнованиях по картингу" loading="lazy">
+    <img class="case-sketch" draggable="false" loading="lazy" src="media/showcase/podium.svg?v=compare1#compare" alt="Схема по фотографии">
+    <span class="divider"><i><svg><use href="#slideIcon"/></svg></i></span>
+    <input type="range" min="0" max="100" value="42" aria-label="Доля схемы на изображении">
+   </div>
+   <div class="compare-mode" aria-label="Вид проекта">
+    <button data-split="100">Схема</button><button data-split="50" aria-pressed="true">Сравнить</button><button data-split="0">Фото</button>
+   </div>
    <div class="case-body"><h3>Зона награждения</h3>
     <p>Собрали подиум с пьедесталом и оформили его баннерными стенами для фотографий победителей.</p>
-    <div><button class="outline" aria-pressed="false">Показать схему</button><a class="link" href="https://www.art-active24.ru/cases/podium-pedestal-i-banner/" target="_blank" rel="noopener">Смотреть кейс ↗</a></div>
+    <div><button class="outline case-gallery" data-count="4" aria-haspopup="dialog"><svg><use href="#expandIcon"/></svg>Все фото · 4</button><a class="link" href="https://www.art-active24.ru/cases/podium-pedestal-i-banner/" target="_blank" rel="noopener">Смотреть кейс <svg class="external"><use href="#arrow"/></svg></a></div>
    </div>
   </article>
  </div>

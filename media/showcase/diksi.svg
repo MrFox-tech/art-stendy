@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" role="img" aria-label="Схема промостенда Дикси с модулями Кайт и поднятой угловой опорой">
- <defs>
+ <style>#compare:target ~ g .legend{display:none}</style><g id="compare"/><defs>
   <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#ded9ed"/></pattern>
   <linearGradient id="grass" x2="0.35" y2="1"><stop stop-color="#afd1be"/><stop offset="1" stop-color="#e0edd7"/></linearGradient>
   <linearGradient id="roof" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dad8ee"/></linearGradient>
@@ -48,11 +48,11 @@
   <g fill="white"><ellipse cx="92" cy="271" rx="7" ry="2"/><ellipse cx="159" cy="288" rx="8" ry="2"/><ellipse cx="300" cy="321" rx="10" ry="3"/><ellipse cx="626" cy="377" rx="13" ry="4"/></g>
   <use href="#poles" fill="none" stroke-width="10"/><use href="#poles" fill="none" stroke="white" stroke-width="6.2"/>
   <g fill="#fff"><circle cx="159" cy="149" r="5"/><circle cx="300" cy="151" r="5"/><circle cx="622" cy="40" r="6"/></g>
-  <g fill="none" stroke-dasharray="5 5" stroke-width="1.8">
+  <g class="legend" fill="none" stroke-dasharray="5 5" stroke-width="1.8">
    <path d="M267 54H362L442 117M211 277V391M401 242V391M557 303V391"/>
   </g>
-  <g fill="#473777" stroke="none"><circle cx="442" cy="117" r="4"/><circle cx="211" cy="277" r="4"/><circle cx="401" cy="242" r="4"/><circle cx="557" cy="303" r="4"/></g>
-  <g fill="#302655" stroke="none" font-family="Arial,sans-serif" font-weight="bold" font-size="21">
+  <g class="legend" fill="#473777" stroke="none"><circle cx="442" cy="117" r="4"/><circle cx="211" cy="277" r="4"/><circle cx="401" cy="242" r="4"/><circle cx="557" cy="303" r="4"/></g>
+  <g class="legend" fill="#302655" stroke="none" font-family="Arial,sans-serif" font-weight="bold" font-size="21">
    <text x="52" y="62" font-size="25">Модули «Кайт»</text>
    <g text-anchor="middle"><text x="211" y="422">Стойка</text><text x="401" y="422">Декор</text><text x="581" y="422">Выдача кофе</text></g>
   </g>

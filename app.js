@@ -331,41 +331,112 @@ $('#warehouseTabs').onclick=event=>{
  $('#warehousePhoto').alt={hall:'Стеллажи и конструкции на складе Арт Актив',chairs:'Стулья из парка аренды',trusses:'Круговые фермы на складе'}[key];
  for(const choice of $('#warehouseTabs').children)choice.setAttribute('aria-pressed',choice===tab);
 };
+// The slider reveals two independent views without stretching either one.
 for(const card of document.querySelectorAll('[data-case]')){
- const toggle=card.querySelector('button'),image=card.querySelector('img'),description=image.alt;
- toggle.onclick=()=>{
-  const plan=toggle.getAttribute('aria-pressed')!=='true';
-  image.src='media/showcase/'+card.dataset.case+(plan?'.svg':'.jpg')+(plan&&card.dataset.case==='diksi'?'?v=kite1':'');
-  image.alt=plan?'Схема по фотографии. '+description:description;
-  toggle.setAttribute('aria-pressed',plan);
-  toggle.textContent=plan?'Показать фото':'Показать схему';
+ const stage=card.querySelector('.case-image'),range=stage.querySelector('input');
+ const name=card.querySelector('h3').textContent;
+ const sketch=card.querySelector('.case-sketch'),base=sketch.src.split('#')[0];
+ range.setAttribute('aria-label','Сравнение схемы и фото. '+name);
+ function reveal(value){
+  const drawing=base+(value===100?'':'#compare');
+  if(sketch.src!==drawing)sketch.src=drawing;
+  range.value=value;
+  stage.style.setProperty('--split',value+'%');
+  stage.classList.toggle('whole',value===0||value===100);
+  range.setAttribute('aria-valuetext',value===0?'Фото':value===100?'Схема':'Схема '+value+'%, фото '+(100-value)+'%');
+  for(const b of card.querySelectorAll('[data-split]')){
+   b.setAttribute('aria-pressed',+b.dataset.split===(value===0||value===100?value:50));
+  }
+ }
+ range.oninput=()=>reveal(+range.value);
+ for(const b of card.querySelectorAll('[data-split]'))b.onclick=()=>reveal(+b.dataset.split);
+ reveal(+range.value);
+ const more=card.querySelector('.case-gallery');
+ more.onclick=()=>{
+  const slides=Array.from({length:Number(more.dataset.count)},(_,i)=>({
+   src:'media/showcase/'+card.dataset.case+(i?'-'+(i+1):'')+'.jpg',label:name
+  }));
+  gallery(slides,0);
  };
 }
-const ideas=[
- ['Остров','Открыт со всех сторон','Расположим демонстрацию в центре, а переговоры и хранение уберём из потока гостей.','mkn-1','Визуализация'],
- ['Два этажа','Переговоры над экспозицией','Оставим первый этаж для демонстрации продукта. Возможность второго этажа проверим по требованиям площадки.','cnc-1','Визуализация'],
- ['Арт-объект','Стенд в форме продукта','Сделаем масштабный макет и встроим в него свет, витрины и места для фотографий.','smk-1','Визуализация'],
- ['Павильон','Уличная бренд-зона','Предусмотрим навес, стойку и место для показа техники. На каркас натянем полотно с вашей графикой.','tecno','Фото из архива · TECNO'],
- ['Лаунж','Встречи в зоне бренда','Соберём зону общения со столиками, креслами и объёмным световым логотипом.','r-websoft-1','Пример оформления · Websoft']
-];
-const stackedExample=matchMedia('(max-width:950px)');
-const exampleFigure=$('#project figure');
-function positionExample(){
- (stackedExample.matches?$('#mobileExample'):$('#project')).append(exampleFigure);
+function swipe(node,move){
+ let first=null,block=false;
+ node.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  first=[e.clientX,e.clientY];block=false;
+  node.setPointerCapture(e.pointerId);
+ });
+ node.addEventListener('pointercancel',()=>first=null);
+ node.addEventListener('pointerup',e=>{
+  if(!first||!e.isPrimary)return;
+  const dx=e.clientX-first[0],dy=e.clientY-first[1];first=null;
+  if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.25){
+   block=true;move(dx<0?1:-1);
+  }
+ });
+ node.addEventListener('click',e=>{if(block&&e.detail){e.preventDefault();e.stopImmediatePropagation();block=false}},true);
 }
-stackedExample.addEventListener('change',positionExample);positionExample();
+document.addEventListener('keydown',e=>{
+ if(!modal.open||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ const control=inside.querySelector(e.key==='ArrowRight'?'.photo-viewer button:last-child':'.photo-viewer .back');
+ if(control){e.preventDefault();control.click()}
+});
+function gallery(slides,initial,onChange){
+ open(slides[initial].label,'<div class="photo-viewer"><img draggable="false"><div class="gallery-controls">'+
+  '<button class="round back" aria-label="Назад">'+icon('arrow')+'</button><span aria-live="polite"></span>'+
+  '<button class="round" aria-label="Вперёд">'+icon('arrow')+'</button></div></div>');
+ const viewer=inside.querySelector('.photo-viewer'),image=viewer.querySelector('img');
+ let current=initial;
+ function move(delta){
+  current=(current+delta+slides.length)%slides.length;
+  const slide=slides[current];
+  if(delta&&onChange)onChange(current);
+  $('#modalName').textContent=slide.label;
+  image.alt=slide.label+' · '+(current+1);image.src=slide.src;
+  viewer.querySelector('span').textContent=(current+1)+' / '+slides.length;
+ }
+ move(0);
+ viewer.querySelector('.back').onclick=()=>move(-1);
+ viewer.querySelector('button:last-child').onclick=()=>move(1);
+ swipe(image,move);
+ viewer.querySelector('button:last-child').focus({preventScroll:true});
+}
+const ideas=[
+ ['Остров','Островной стенд','Гости подходят с четырёх сторон. Покажем продукт в центре, а для переговоров выделим тихую зону сбоку.','mkn-1','Визуализация','Фермы, экраны, стойки и мебель для встреч.','Центральную колонну с логотипом, витрины и световые панели.'],
+ ['Два этажа','Двухэтажный стенд','Внизу покажем продукцию, наверху устроим переговорную. Заранее уточним у площадки условия застройки.','cnc-1','Визуализация','Экраны, свет и мебель для обоих этажей.','Фасад, вывеску и отделку переговорной.'],
+ ['Арт-объект','Стенд в форме продукта','Превратим упаковку или символ бренда в объёмную декорацию, к которой гости смогут подойти и сделать фото.','smk-1','Визуализация','Экраны, подсветку и оборудование для интерактива.','Объёмный макет, фактурные панели и фирменный декор.'],
+ ['Павильон','Павильон на улице','Объединим под одной крышей зону демонстрации и место для общения с посетителями.','tecno','Фото · TECNO','Каркас, стойки и уличную мебель.','Покрытие с вашей графикой, флаги и навигацию.'],
+ ['Лаунж','Лаунж для встреч','Оформим место, где можно присесть, обсудить предложение и посмотреть презентацию за кофе.','r-websoft-1','Фото · Websoft','Диваны, кресла, столы и экраны.','Фирменную стену, объёмный логотип и оформление столов.']
+];
 let idea=0;
 function showIdea(i){
  idea=(i+ideas.length)%ideas.length;
- const [,title,desc,file,caption]=ideas[idea];
+ const [,title,desc,file,caption,rent,custom]=ideas[idea];
  $('#similar').hidden=idea!==0&&idea!==4;
- $('#project [data-lead]').classList.toggle('white',!$('#similar').hidden);
  $('#ideaTitle').textContent=title;$('#ideaText').textContent=desc;
- $('#example').src='media/'+file+'.jpg';$('#example').alt=title;$('#caption').textContent=caption;
- [...$('#ideas').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===idea));
+ $('#ideaRent').textContent=rent;$('#ideaCustom').textContent=custom;
+ $('#example').src='media/'+file+'.jpg';$('#example').alt=title;
+ $('#caption').textContent=caption;
+ $('#projectCount').textContent=String(idea+1).padStart(2,'0')+' / 05';
+ const row=$('#ideas');
+ [...row.children].forEach((b,n)=>b.setAttribute('aria-pressed',n===idea));
+
 }
-ideas.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>showIdea(i);$('#ideas').append(b)});
-$('#next').onclick=()=>showIdea(idea+1);$('#prev').onclick=()=>showIdea(idea-1);showIdea(0);
+ideas.forEach(([name,,,file],i)=>{
+ const b=document.createElement('button');
+ b.innerHTML='<img loading="lazy" src="media/'+file+'.jpg" alt=""><span>'+name+'</span>';
+ b.onclick=()=>showIdea(i);$('#ideas').append(b);
+});
+$('#next').onclick=()=>showIdea(idea+1);$('#prev').onclick=()=>showIdea(idea-1);
+swipe($('#zoomProject'),delta=>showIdea(idea+delta));
+$('#project').addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();showIdea(idea+(e.key==='ArrowRight'?1:-1));
+  if(e.target.closest('#ideas'))$('#ideas').children[idea].focus({preventScroll:true});
+ }
+});
+$('#zoomProject').onclick=()=>gallery(ideas.map(([,label,,file])=>({label,src:'media/'+file+'.jpg'})),idea,showIdea);
+showIdea(0);
 $('#similar').onclick=()=>{
  displayMode(true);
  chooseLayout(idea===0?'island':'lounge',true);

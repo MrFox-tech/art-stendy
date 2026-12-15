@@ -57,7 +57,5 @@ body:has(.drawer-menu--open,.drawer-mobile__tabs-wrapper--visible,.mobile-about-
 .dev-notice button,.dev-notice a{font:inherit;cursor:pointer;color:#705abf}
 .dev-notice button{border:0;background:#f1eefc;border-radius:10px;padding:8px 14px;float:right}
 
-#art-preview [data-meals-cart]{cursor:pointer;color:#6147b9}
-#art-preview .bot-bar [data-meals-cart] span{white-space:nowrap;color:#6147b9;font-weight:600}
 #art-preview .bot-bar [href$="/sale/"] span{color:#75717d!important}
 #art-preview .bot-bar [href$="/sale/"] path{stroke:#88838e!important;fill:none!important}
