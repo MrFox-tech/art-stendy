@@ -13,11 +13,6 @@
  // Та же лента .hbl и выпадающие колонки, что на странице «Корпоратив».
  const strip=get('.hbl__lane'),pin=get('.hbl-dd'),trigger=pin.querySelector('a');
  const entries=[
-  ['Конструктор','#builder','M12 2 2 7.5v10L12 23l10-5.5v-10L12 2ZM2 7.5 12 13l10-5.5M12 13v10'],
-  ['Крупные стенды','#truss','M2 21V4h20v17h-3V8H5v13ZM2 4l5 4 5-4 5 4 5-4M2 12l3 4-3 4m20-8-3 4 3 4'],
-  ['По проекту','#project','M3 20V4h10M4 20h17v-9M9 15l4-1L22 5l-3-3-9 9-1 4Zm8-11 3 3'],
-  ['Мебель','#furniture','M5 10V6q0-3 3-3h8q3 0 3 3v4M3 10q2 0 2 2v2h14v-2a2 2 0 0 1 4 0v5q0 2-2 2H3q-2 0-2-2v-5q0-2 2-2ZM5 19v2m14-2v2'],
-  ['Производство','#factory','M3 21V3h4v10l7-5v5l7-5v13ZM7 17h1m4 0h1m4 0h1'],
   ['Мобильные стенды','/mobilnye-stendy/','M3 4h18v13H3zM6 17v4m12-4v4M8 8h8m-8 4h4'],
   ['Баннерные стенды','/bannernye-stendy/','M2 21V3m20 18V3M2 6h20M2 17h20M8 10h8'],
   ['Ролл-апы','/kupit-roll-apy/','M6 19V2h12v17M4 19h16v3H4ZM9 6h6m-6 4h4'],
