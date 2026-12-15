@@ -1,8 +1,10 @@
 #top {
  --ink:#242233;--text:#514f60;--link:#6147b9;--purple:#6c50c5;--light:#f3f1fc;--line:#e4e2eb;
- font: 16px/1.45 'Golos Text',sans-serif;color:var(--ink);max-width:1540px;
- margin:14px auto 64px;padding:0 16px;scroll-margin-top:var(--art-frame-height);
+ font: 16px/1.45 'Golos Text',sans-serif;color:var(--ink);max-width:1268px;
+ margin:14px auto 64px;padding:0;scroll-margin-top:var(--art-frame-height);
 }
+/* Ширина и боковые поля совпадают с .header__inner и .header-bot__links. */
+@media(max-width:1200px){#top{margin-inline:8px}}
 #top *,#top{box-sizing:border-box}
 #top :where(h1,h2,h3,p,figure){margin:0}
 #top :where(button,a,input){font:inherit;color:inherit;text-decoration:none}
@@ -25,13 +27,13 @@
 #top .contact a{letter-spacing:-.3px}
 #top .hero{border-radius:28px;display:grid;grid-template-columns:50% 50%;background:radial-gradient(ellipse at 82% 86%,#d1c9f3,transparent 58%),linear-gradient(112deg,#f3f1fc 10%,#ece9fa 65%,#e0dbfc);isolation:isolate;position:relative;overflow:hidden}
 #top .hero:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#9185b74d .82px,transparent 1px) 0 0/19px 19px;mask-image:linear-gradient(90deg,transparent 35%,#000)}
-#top .hero-text{padding:clamp(35px,3.55vw,57px) 0 clamp(32px,3.3vw,54px) clamp(36px,4.35vw,76px);align-self:center;z-index:1}
+#top .hero-text{padding:clamp(35px,3.55vw,46px) 0 clamp(32px,3.3vw,43px) clamp(36px,4.35vw,56px);align-self:center;z-index:1}
 #top h1,#top h2,#top h3{line-height:1.08;letter-spacing:-.043em;font-weight:650;text-wrap:balance}
-#top h1{font-size:clamp(45px,5vw,79px);letter-spacing:-.055em;line-height:1.01;margin:20px 0}
+#top h1{font-size:clamp(45px,5vw,65px);letter-spacing:-.055em;line-height:1.01;margin:20px 0}
 #top h1 em{color:var(--purple);font-style:normal}
 #top .eyebrow,#top .over{font-size:13px;font-weight:620;letter-spacing:.085em;text-transform:uppercase;color:var(--link);display:flex;align-items:center;gap:9px}
 #top .eyebrow i{width:9px;height:9px;background:#ffb51c;border-radius:50%;box-shadow:0 0 0 5px #ffb51c22;margin:0 4px}
-#top .hero-text p,#top .intro,#final p{color:var(--text);font-size:clamp(17px,1.34vw,21px);line-height:1.5;max-width:27em;letter-spacing:-.014em}
+#top .hero-text p,#top .intro,#final p{color:var(--text);font-size:clamp(17px,1.34vw,18px);line-height:1.5;max-width:27em;letter-spacing:-.014em}
 #top .bonus{margin:17px 0 29px;color:#5139a0;justify-content:start}
 #top .hero-scene{align-self:stretch;display:flex;align-items:center;justify-content:center;position:relative;min-width:0}
 #top .hero-text p strong{color:var(--ink);font-weight:560}
@@ -49,9 +51,9 @@
 #top .watch:hover{background:white;transform:scale(1.03)}
 #top .watch svg{width:33px;height:33px;padding:8px;background:var(--purple);border-radius:50%;color:white}
 #top .watch small{font-size:12px;color:#6b657b}
-#top h2{font-size:clamp(34px,3.2vw,52px)}
+#top h2{font-size:clamp(34px,3.2vw,43px)}
 #top h3{font-size:21px;font-weight:610;letter-spacing:-.025em}
-#top .block{margin:82px auto 0;width:95%;scroll-margin-top:calc(var(--art-sticky) + 22px)}
+#top .block{margin:82px auto 0;width:100%;scroll-margin-top:calc(var(--art-sticky) + 22px)}
 #top #builder{margin-top:54px}
 #top .over{margin-bottom:10px}
 #top .heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -186,8 +188,7 @@
  #top .controls .brand{flex-wrap:wrap}
 }
 @media(max-width:950px){
- #top{padding:0 10px}
- #top .block{width:97%;margin-top:62px}
+ #top .block{margin-top:62px}
  #top .hero{grid-template-columns:54% 46%}
  #top .hero-text{padding:28px 0 28px 24px}
  #top h1{font-size:4.95vw}
@@ -536,7 +537,7 @@
 #top .compare-mode [aria-pressed=true]{color:var(--link);background:white;box-shadow:0 1px 5px #34206216}
 #top .case-body h3{font-size:clamp(21px,1.65vw,26px)}
 #top .case-body p{margin:8px 0 18px;font-size:16px;line-height:1.5;max-width:38em}
-#top .case-body .external{transform:rotate(-45deg)}
+#top .case-body .external{transform:rotate(-45deg);margin-inline-end:5px}
 #top .case-body .outline{padding:10px 14px}
 @media(max-width:1210px){
  #top .project-gallery{grid-template-columns:1.21fr 1fr;column-gap:28px}
