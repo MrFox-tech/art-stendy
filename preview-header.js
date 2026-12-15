@@ -3,53 +3,62 @@
  const frame=document.getElementById('art-preview');
  const get=s=>frame.querySelector(s);
  const base='https://www.art-active24.ru';
- const top=get('.header'),lane=document.querySelector('#standMenu').content.firstElementChild.cloneNode(true),bottom=get('.bot-bar');
+ const top=get('.header'),lane=get('.header-bot__links'),bottom=get('.bot-bar');
 
  const footer=document.getElementById('art-footer');
  function linkStands(scope){
   for(const a of scope.querySelectorAll('a[href*="/zakazat-vystavochnyy-stend/"]')) a.href='#top';
  }
  linkStands(frame);linkStands(footer);
- get('.header-bot__links').replaceWith(lane);
- const strip=get('.stand-tabs'),more=get('.stand-more'),list=get('#stand-list');
- for(const a of list.querySelectorAll('a')){
-  a.href=base+a.getAttribute('href');a.target='_blank';a.rel='noopener';
+ // Та же лента .hbl и выпадающие колонки, что на странице «Корпоратив».
+ const strip=get('.hbl__lane'),pin=get('.hbl-dd'),trigger=pin.querySelector('a');
+ const entries=[
+  ['Конструктор','#builder','M12 2 2 7.5v10L12 23l10-5.5v-10L12 2ZM2 7.5 12 13l10-5.5M12 13v10'],
+  ['Фермы','#truss','M2 21V4h20v17h-3V8H5v13ZM2 4l5 4 5-4 5 4 5-4M2 12l3 4-3 4m20-8-3 4 3 4'],
+  ['По проекту','#project','M3 20V4h10M4 20h17v-9M9 15l4-1L22 5l-3-3-9 9-1 4Zm8-11 3 3'],
+  ['Мебель','#furniture','M5 10V6q0-3 3-3h8q3 0 3 3v4M3 10q2 0 2 2v2h14v-2a2 2 0 0 1 4 0v5q0 2-2 2H3q-2 0-2-2v-5q0-2 2-2ZM5 19v2m14-2v2'],
+  ['Производство','#factory','M3 21V3h4v10l7-5v5l7-5v13ZM7 17h1m4 0h1m4 0h1'],
+  ['Мобильные стенды','/mobilnye-stendy/','M3 4h18v13H3zM6 17v4m12-4v4M8 8h8m-8 4h4'],
+  ['Баннерные стенды','/bannernye-stendy/','M2 21V3m20 18V3M2 6h20M2 17h20M8 10h8'],
+  ['Ролл-апы','/kupit-roll-apy/','M6 19V2h12v17M4 19h16v3H4ZM9 6h6m-6 4h4'],
+  ['Поп-апы','/pop-ap-stendy-kupit/','M2 5q10 4 20 0v15q-10-4-20 0ZM8 7v11m8-11v11'],
+  ['Пресс-воллы','/arenda-pressvolla/','M3 19V4h18v15M1 20h4m14 0h4M3 16h18M8 9h1m6 0h1m-5 3h2'],
+  ['Промостойки','/promo-stoyki/','M4 3h16v4H4ZM6 7v6m12-6v6M4 13h16v8H4Z'],
+  ['Витрины','/arenda-vitrin/','M5 2h14v19H5ZM5 8h14M5 15h14M9 11h1m3-6h2'],
+  ['Тканевые стенды','/tkanevye-stendy/','M4 21V4q4-4 8 0t8 0v12q-4 4-8 0t-8 0'],
+  ['Аренда ферм','/arenda-ferm/','M2 7h20v10H2zM2 7l5 10 5-10 5 10 5-10'],
+  ['Мебель для выставок','/arenda-mebeli-dlya-vystavki/','M2 9h20v3H2zM5 12v9m14-9v9'],
+  ['Вопросы','#faq','M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01'],
+  ['Эскиз и смета','#final','M5 2h14v20H5ZM9 7h6M9 12h6M9 17h3']
+ ];
+ function item(label,path){
+  return '<svg aria-hidden="true" fill="none" width="20" height="20" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="'+path+'"/></svg><span>'+label+'</span>';
  }
- const anchors=[...get('.stand-tabs').children,get('.stand-call')];
- const targets=anchors.map(a=>document.querySelector(a.hash));
- for(const a of anchors)list.firstElementChild.append(a.cloneNode(true));
- const compact=matchMedia('(max-width:650px)');
- function compactMenu(){
-  strip.querySelector('[href="#builder"]').textContent=compact.matches?'Конструктор':'3D-конструктор';
-  strip.querySelector('[href="#project"]').textContent=compact.matches?'Проекты':'По проекту';
+ trigger.href='#top';trigger.innerHTML=item('Стенды','M3 20V4h18v16M3 8h18M1 20h22M8 20v-6h8v6');
+ trigger.setAttribute('aria-label','Выставочные стенды');
+ const groups=[...pin.querySelectorAll('.hbl-dd__g')];
+ groups.forEach(group=>group.replaceChildren());strip.replaceChildren();
+ entries.forEach(([label,url,path],i)=>{
+  const a=document.createElement('a');a.innerHTML=item(label,path);
+  if(url.startsWith('/')){a.href=base+url;a.target='_blank';a.rel='noopener'}else a.href=url;
+  strip.append(a);groups[Math.floor(i/Math.ceil(entries.length/groups.length))].append(a.cloneNode(true));
+ });
+ lane.setAttribute('aria-label','Выставочные стенды');
+ function mark(){
+  const target=location.hash||'#top';
+  for(const a of strip.children)if(a.hash===target)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
  }
- compactMenu();
- compact.addEventListener('change',compactMenu);
- let active;
- function highlight(){
-  const limit=lane.getBoundingClientRect().bottom+70;
-  let index=0;
-  targets.forEach((section,i)=>{if(section.getBoundingClientRect().top<=limit)index=i});
-  const link=anchors[index];
-  if(link===active)return;
-  active?.removeAttribute('aria-current');
-  link.setAttribute('aria-current','location');active=link;
-  if(link.parentElement===strip)strip.scrollLeft=index===0?0:link.offsetLeft-strip.offsetLeft-(strip.clientWidth-link.offsetWidth)/2;
- }
- function toggleList(show){
-  list.hidden=!show;more.setAttribute('aria-expanded',show);
- }
- more.onclick=()=>toggleList(list.hidden);
- document.addEventListener('click',event=>{if(!more.contains(event.target))toggleList(false)});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!list.hidden){toggleList(false);more.focus()}});
- document.addEventListener('focusin',event=>{if(!lane.contains(event.target))toggleList(false)});
- window.addEventListener('scroll',highlight,{passive:true});
- window.addEventListener('resize',()=>{active?.removeAttribute('aria-current');active=null;highlight()});
- highlight();
+ mark();window.addEventListener('hashchange',mark);
+ pin.addEventListener('click',e=>{
+  if(e.target.closest('a')){pin.classList.add('dismiss');document.activeElement?.blur()}
+ });
+ pin.addEventListener('pointerleave',()=>pin.classList.remove('dismiss'));
+ pin.addEventListener('focusin',()=>pin.classList.remove('dismiss'));
+ pin.addEventListener('keydown',e=>{if(e.key==='Escape'){trigger.focus();pin.classList.add('dismiss')}});
  function measure(){
   const css=document.documentElement.style;
   if(lane.offsetHeight)css.setProperty('--art-frame-height',top.offsetHeight+'px');
-  if(lane.offsetHeight)css.setProperty('--art-sticky',Math.ceil(lane.getBoundingClientRect().bottom)+'px');
+  css.setProperty('--art-sticky',Math.ceil(get('.header__inner').getBoundingClientRect().bottom)+'px');
   css.setProperty('--art-bottom',bottom.offsetHeight+'px');
  }
  const observer=new ResizeObserver(measure);

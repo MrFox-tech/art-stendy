@@ -8,42 +8,17 @@
 <meta name="description" content="Соберите выставочный стенд в 3D и узнайте стоимость аренды. Собственный парк мебели и техники, производство декора и застройка по проекту в Москве.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="dev-frame/frame.css?v=1f1485013250">
-<link rel="stylesheet" href="preview-header.css?v=a3bc5ad2b238">
-<link rel="stylesheet" href="style.css?v=b57b08e2af3d">
+<link rel="stylesheet" href="preview-header.css?v=3adda4dac7d7">
+<link rel="stylesheet" href="style.css?v=d34ca309f31d">
 <script defer src="dev-frame/frame.js?v=574396e8d2f5"></script>
 <script defer src="dev-frame/navigation.js?v=3694f8f8284c"></script>
-<script defer src="preview-header.js?v=28af85753b30"></script>
+<script defer src="preview-header.js?v=66f032939b4e"></script>
 <script defer src="three.min.js?v=170c6789f432"></script>
-<script defer src="scene.js?v=9c577d13e36e"></script>
-<script defer src="app.js?v=25cafd038cf3"></script>
+<script defer src="scene.js?v=e820cbcb53dc"></script>
+<script defer src="app.js?v=f31ec1ffa6f5"></script>
 </head>
 <body>
 <div id="art-preview" class="art-frame"></div>
-<template id="standMenu">
- <nav class="stand-nav" aria-label="Выставочные стенды">
-  <div class="stand-tabs">
-   <a href="#top">Выставочные стенды</a>
-   <a href="#builder">3D-конструктор</a>
-   <a href="#furniture">Мебель</a>
-   <a href="#project">По проекту</a>
-   <a href="#truss">Фермы</a>
-   <a href="#factory">Производство</a>
-   <a href="#faq">Вопросы</a>
-  </div>
-  <button type="button" aria-expanded="false" aria-controls="stand-list" class="stand-more">Каталог</button>
-  <a class="stand-call" href="#final">Запросить эскиз</a>
-  <div id="stand-list" hidden>
-   <div><b>Разделы страницы</b></div>
-   <div><b>Каталог Арт Актив ↗</b>
-    <a href="/mobilnye-stendy/">Мобильные стенды</a><a href="/bannernye-stendy/">Баннерные стенды</a>
-    <a href="/tkanevye-stendy/">Тканевые стенды</a><a href="/kupit-roll-apy/">Ролл-апы</a>
-    <a href="/pop-ap-stendy-kupit/">Поп-апы</a><a href="/arenda-pressvolla/">Пресс-воллы</a>
-    <a href="/promo-stoyki/">Промостойки</a><a href="/arenda-vitrin/">Витрины</a>
-    <a href="/arenda-ferm/">Аренда ферм</a><a href="/arenda-mebeli-dlya-vystavki/">Мебель для выставок</a>
-   </div>
-  </div>
- </nav>
-</template>
 <main id="top">
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -75,8 +50,16 @@
  </div>
 </section>
 <section class="block" id="builder">
- <div class="heading"><div><div class="over">Готовые решения · демо-цены</div><h2>Конструктор стенда</h2></div>
+ <div class="heading"><div><div class="over">Аренда от собственника · демо-цены</div><h2>Конструктор стенда</h2></div>
  <button class="outline" id="saved"><svg><use href="#save"/></svg>Мои варианты <span>0</span></button></div>
+ <div id="truss" class="mode-switch" aria-label="Вариант застройки">
+  <button id="standardMode" aria-pressed="true"><svg><use href="#cube"/></svg>Готовые стенды</button>
+  <button id="largeMode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 21V4h20v17h-3V8H5v13ZM2 4l5 4 5-4 5 4 5-4M2 12l3 4-3 4m20-8-3 4 3 4"/></svg>Крупные стенды на фермах</button>
+ </div>
+ <div id="largeOptions" hidden>
+  <div id="trussTypes" aria-label="Форма конструкции"></div>
+  <p id="trussText" aria-live="polite"></p>
+ </div>
  <div id="presets" class="presets" aria-label="Готовые варианты"></div>
  <div class="studio">
   <div class="visual">
@@ -91,13 +74,13 @@
   <div class="controls">
    <div class="step"><h3>Размер площадки <small>в метрах</small></h3><div id="sizes" class="selects"></div></div>
    <div class="step"><h3>Расположение стен</h3><div id="shapes" class="selects"></div></div>
-   <div class="step"><h3>Материал стен</h3><div id="walls"></div><p id="economy"></p></div>
+   <div class="step" id="materialStep"><h3>Материал стен</h3><div id="walls"></div><p id="economy"></p></div>
    <div class="step"><h3>Оформление</h3><div class="brand"><input aria-label="Название на стенде" id="brand" maxlength="24" placeholder="Ваш бренд" autocomplete="off"><div id="colors"></div></div></div>
    <div class="step"><h3>Мебель и оборудование</h3><div id="extras"></div></div>
    <small class="note">Тестовые цены и комплект. Доставку, монтаж и услуги площадки считаем отдельно.</small>
   </div>
  </div>
- <div class="question"><span>Нужен другой размер или несколько зон?</span><a href="#project" class="link">Обсудить свой проект <svg><use href="#arrow"/></svg></a></div>
+ <div class="question"><a href="#truss" id="switchLarge" class="link">Добавить фермы <svg><use href="#arrow"/></svg></a><span>Нужен другой размер или несколько зон?</span><a href="#project" class="link">Обсудить свой проект <svg><use href="#arrow"/></svg></a></div>
 </section>
 <section id="furniture" class="block">
  <div class="over">Всё в одном месте</div>
@@ -116,19 +99,6 @@
   <button class="btn" data-lead="Получить эскизное предложение">Запросить эскиз <svg><use href="#arrow"/></svg></button>
  </div>
  <figure><img id="example" alt="" loading="lazy"><figcaption id="caption"></figcaption><div><button id="prev" aria-label="Предыдущий пример">←</button><button id="next" aria-label="Следующий пример">→</button></div></figure>
-</section>
-<section class="block truss" id="truss">
- <div class="truss-stage"><img id="trussImage" width="1200" height="800" loading="lazy" src="media/portal.png" alt="Входной портал из ферм"></div>
- <div class="truss-copy">
-  <div class="over">Крупные стенды</div>
-  <h2>Фермы для больших конструкций</h2>
-  <p>Сдаём в аренду собственные алюминиевые фермы. На них размещаем свет, экраны и крупную графику над стендом.</p>
-  <div id="trussTypes" aria-label="Форма конструкции">
-   <button aria-pressed="true">Портал</button><button aria-pressed="false">Периметр</button><button aria-pressed="false">Кольцо</button>
-  </div>
-  <p id="trussText" aria-live="polite"></p>
-  <div class="buttons"><button class="btn" data-lead="Обсудить конструкцию">Запросить эскиз <svg><use href="#arrow"/></svg></button><a href="https://www.art-active24.ru/arenda-ferm/" target="_blank" rel="noopener" class="link">Каталог ферм ↗</a></div>
- </div>
 </section>
 <section id="factory" class="block">
  <div class="over">Собственное производство</div><h2>Что делаем сами</h2>

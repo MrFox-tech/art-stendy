@@ -100,9 +100,89 @@ function createStand(host, showcase=false) {
   }
   plant(g,0,0,.16);g.children.at(-1).position.y=.755;
  }
+ function addTruss(type,w,d,owner,shade,brand){
+  const h=4.18,frame=new T.MeshStandardMaterial({color:0x9ca1b3,metalness:.27,roughness:.48});
+  // Batch the lattice rods into one instanced mesh, including the diagonals.
+  const transforms=[];
+  function rod(parent,a,b,r){
+   const start=new T.Vector3(...a),end=new T.Vector3(...b),dir=end.clone().sub(start);
+   const mid=start.lerp(end,.5),scale=new T.Vector3(r,dir.length(),r);
+   const rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
+   parent.updateMatrix();
+   const matrix=new T.Matrix4().compose(mid,rotation,scale);
+   if(parent!==model)matrix.premultiply(parent.matrix);
+   transforms.push(matrix);
+  }
+ function beam(a,b){
+  const p=new T.Vector3(...a),end=new T.Vector3(...b),dir=end.clone().sub(p);
+  const length=dir.length(),n=Math.ceil(length/.42),r=.147;
+  const g=group(model,...a);
+  g.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),dir.normalize());
+  for(const sign of [-1,1]){
+   for(const side of [-1,1])rod(g,[0,r*sign,r*side],[length,r*sign,r*side],.031);
+   for(let j=0;j<n;j++){
+    const x=j*length/n,next=(j+1)*length/n,s=j%2===0?r:-r;
+    rod(g,[x,s,r*sign],[next,-s,r*sign],.017);
+    rod(g,[x,r*sign,s],[next,r*sign,-s],.014);
+   }
+   for(const x of [0,length]){
+    rod(g,[x,r*sign,r],[x,r*sign,-r],.021);
+    rod(g,[x,r,r*sign],[x,-r,r*sign],.021);
+   }
+  }
+ }
+ if(type==='ring'){
+  const n=32, radius=Math.min(w,d)*.43;
+  const pt=(i,r,y)=>[Math.cos(i*Math.PI*2/n)*r,y,Math.sin(i*Math.PI*2/n)*r];
+  for(let i=0;i<n;i++){
+   for(const r of [(radius-.29),radius]){
+    for(const y of [h-.16,h+.16])rod(model,pt(i,r,y),pt(i+1,r,y),.027);
+    const v=i%2?.16:-.16;
+    rod(model,pt(i,r,h+v),pt(i+1,r,h-v),.018);
+   }
+   for(const y of [h-.16,h+.16])rod(model,pt(i,(radius-.29),y),pt(i,radius,y),.018);
+   if(i%4===0){
+    rod(model,pt(i,radius,h-.16),pt(i,radius,h-.44),.012);
+    tube(model,.097,.097,.17,...pt(i,(radius-.14),h-.26),ink);
+   }
+  }
+  const map=canvasMap(2048,124,(c,w,t)=>{
+   c.fillStyle=owner;c.fillRect(0,0,w,t);c.fillStyle='white';c.font='bold 69px "Golos Text"';
+   for(let i=0;i<4;i++){c.fillText(brand,34+i*512,88,374);c.fillStyle='#ffbb2a';c.fillRect(446+i*512,44,31,31);c.fillStyle='white'}
+  });
+  const mat=new T.MeshBasicMaterial({map});
+  mesh(model,new T.CylinderGeometry(radius,radius,.72,80,1,true),new T.MeshBasicMaterial({color:owner,side:T.BackSide}),0,h-.80,0);
+  const ring=mesh(model,new T.CylinderGeometry((radius+.01),(radius+.01),.72,80,1,true),mat,0,h-.80,0);
+  ring.rotation.y=.42;
+  for(let i=0;i<4;i++)rod(model,pt(i*8,(radius-.15),h+.12),pt(i*8,(radius-.15),h+.82),.009);
+ }else{
+  const deep=type==='perimeter',z=d/2-.28,side=w/2-.28;
+  for(const edge of deep?[z,-z]:[z]){
+   beam([-side-.15,h,edge],[side+.15,h,edge]);
+   for(const x of [-side,side]){
+    box(model,.56,.05,.56,x,.025,edge,0x535363);
+    beam([x,.05,edge],[x,h-.15,edge]);
+   }
+   for(const x of [-side+.46,-side+.84,side-.84,side-.46]){
+    tube(model,.077,.102,.185,x,h-.265,edge,ink);
+    tube(model,.097,.097,.012,x,h-.361,edge,0xffd883);
+   }
+  }
+  if(deep)for(const x of [-side,side])beam([x,h,-z+.15],[x,h,z-.15]);
+  box(model,(w*.51),.75,.054,0,h-.56,z,owner);
+  plane(model,(w*.51),.75,0,h-.56,z+.028,art((w*.51),.75,owner,shade,brand,'fascia'));
+  if(!deep)for(const x of [-side,side]){
+   box(model,.48,1.55,.38,x,.79,z,owner);
+   plane(model,.48,1.55,x,.79,z+.191,art(.48,1.55,owner,shade,'','screen'));
+  }
+ }
+
+  const rods=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,8),frame,transforms.length);
+  transforms.forEach((m,i)=>rods.setMatrixAt(i,m));rods.computeBoundingBox();model.add(rods);
+ }
  function build(s){
   if(model){
-   model.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});
+   model.traverse(o=>{if(o.isMesh){if(o.isInstancedMesh)o.dispose();o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});
    scene.remove(model);
   }
   model=group(scene,0,0,0);
@@ -136,8 +216,9 @@ function createStand(host, showcase=false) {
     }
    }
   }
-  wall(w,0,-hd,0,true);
-  if(s.shape>=1)wall(d,-hw,0,Math.PI/2,false);
+  if(s.truss)addTruss(s.truss,w,d,base,accent,brand);
+  if(s.shape!==3)wall(w,0,-hd,0,true);
+  if(s.shape===1||s.shape===2)wall(d,-hw,0,Math.PI/2,false);
   if(s.shape===2)wall(d,hw,0,-Math.PI/2,false);
   if(showcase){
    const f=.64;
@@ -167,9 +248,9 @@ function createStand(host, showcase=false) {
    plane(model,tw,tw*.56,x,y,-hd+.203,art(1,.56,'#17183d',base,'','screen'));
    box(model,.058,.008,.01,x,y-tw*.28-.018,-hd+.206,white);
   }
-  if(s.set||s.lounge)furniture(model,showcase?.66:hw-1.04,showcase?.04:-hd+.81,s.lounge);
+  if(s.set||s.lounge)furniture(model,showcase?.66:hw-(s.truss?1.6:1.04),showcase?.04:-hd+(s.truss?1.63:.81),s.lounge);
   if(s.desk){
-   const x=-hw+(showcase?1.31:.86),z=hd-.48,L=showcase?1.74:1.18;
+   const x=-hw+(showcase?1.31:s.truss?1.55:.86),z=hd-(s.truss?.94:.48),L=showcase?1.74:1.18;
    softShadow(model,x,z,L*1.5,1.2);
    box(model,L-.09,.11,.44,x,.057,z,base);
    box(model,L,1,.49,x,.58,z,white);
@@ -179,7 +260,7 @@ function createStand(host, showcase=false) {
    plant(model,x-L*.32,z,.21);model.children.at(-1).position.y=1.118;
   }
   if(s.rack){
-   const x=hw-.32,z=hd-.4;
+   const x=hw-(s.truss?.92:.32),z=hd-(s.truss?1.02:.4);
    softShadow(model,x,z,.68,.67);
    for(let i=0;i<4;i++){
     box(model,.48,.039,.36,x,.11+i*.444,z,white);
@@ -187,7 +268,7 @@ function createStand(host, showcase=false) {
    }
    for(let a of [-1,1])box(model,.029,1.53,.357,x+.23*a,.766,z,metal);
   }
-  if(s.green)plant(model,-hw+.36,-hd+.39,.94);
+  if(s.green)plant(model,-hw+(s.truss?.96:.36),-hd+(s.truss?.94:.39),s.truss?1.25:.94);
   boxBounds=new T.Box3().setFromObject(model);
   softShadow(model,0,0,w*1.58,d*1.65,-.126);
   const floor=plane(model,w+.08,d+.08,0,-.123,0,new T.ShadowMaterial({opacity:.09}));

@@ -5,7 +5,19 @@ const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const money=n=>n.toLocaleString('ru-RU')+' ₽';
 const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const sizes=[[3,2],[3,3],[4,3],[5,3]];
-const shapes=['Прямая','Углом','Ниша'];
+const largeSizes=[[6,4],[8,4],[8,6],[10,6]];
+const shapes=['Прямая','Углом','Ниша','Без стен'];
+const trusses={
+ portal:['Портал','Обозначим вход на стенд и разместим название бренда над проходом.'],
+ perimeter:['Периметр','Соберём раму по контуру стенда для света и вывесок.'],
+ ring:['Кольцо','Круговую вывеску видно из разных проходов. Подвес согласуем с площадкой.']
+};
+const dimensions=s=>(s.truss?largeSizes:sizes)[s.size];
+function trussCost(type,w,d){
+ // Sample event rates for layout comparison only.
+ return type==='portal'?18000+w*2000:type==='perimeter'?32000+(w+d)*3900:28000+d*6300;
+}
+
 const materials=[
  ['Баннер','Сплошная печать на каркасе',1700],
  ['Octanorm','Панели в алюминиевом профиле',3200],
@@ -24,13 +36,14 @@ let state=preset(1),selected=1,plan=false,model;
 const savedKey='art-stendy-preview-v1';
 let saved=[];
 try{saved=JSON.parse(localStorage.getItem(savedKey)||'[]')}catch{}
-function size(s){return sizes[s.size].join(' × ')+' м'}
+function size(s){return dimensions(s).join(' × ')+' м'}
 function quote(s){
- const [w,d]=sizes[s.size],length=w+d*s.shape;
+ const [w,d]=dimensions(s),length=s.shape===3?0:w+d*s.shape;
  const rows=[
-  ['Аренда стен · '+materials[s.wall][0]+' · '+length+' пог. м',length*materials[s.wall][2]],
+  ...(s.truss?[['Аренда ферм · '+trusses[s.truss][0],trussCost(s.truss,w,d)]]:[]),
+  ...(length?[['Аренда стен · '+materials[s.wall][0]+' · '+length+' пог. м',length*materials[s.wall][2]],
+   ['Печать графики · '+length*2.5+' м²',length*2.5*640]]:[]),
   ['Покрытие пола · '+w*d+' м²',w*d*650],
-  ['Печать графики · '+length*2.5+' м²',length*2.5*640],
   ...Object.keys(options).filter(k=>s[k]).map(k=>options[k])
  ];
  return {rows,total:rows.reduce((sum,row)=>sum+row[1],0),length};
@@ -41,7 +54,7 @@ function summary(s){
  q.rows.map(([label,price])=>'<div class="line"><span>'+label+'</span><b>'+money(price)+'</b></div>').join('')+
  '<div class="line"><b>За мероприятие</b><b>'+money(q.total)+'</b></div>'+
  '<p class="saving">'+(s.set?'Стол и два стула входят без доплаты. ':'')+
- (s.wall===0?'Баннер дешевле Octanorm на '+money(q.length*(materials[1][2]-materials[0][2])):'С баннером дешевле на '+money(q.length*(materials[s.wall][2]-materials[0][2])))+'.</p><small>Демо-расчёт. Доставка, монтаж, демонтаж и услуги площадки отдельно. Бесплатный набор мебели приведён для примера.</small>';
+ (!q.length?'Открытый стенд без стен':s.wall===0?'Баннер дешевле Octanorm на '+money(q.length*(materials[1][2]-materials[0][2])):'С баннером дешевле на '+money(q.length*(materials[s.wall][2]-materials[0][2])))+'.</p><small>Демо-расчёт. Доставка, монтаж, демонтаж и услуги площадки отдельно. Бесплатный набор мебели приведён для примера.</small>';
 }
 const modal=$('#modal'),inside=$('#inside');
 function open(title,html){
@@ -63,7 +76,7 @@ function choice(id,list,key,html){
  });
 }
 choice('#sizes',sizes,'size',d=>d.join(' × '));
-choice('#shapes',shapes,'shape',(v,i)=>'<svg viewBox="0 0 30 24"><path stroke-dasharray="2 3" stroke-width="1" d="M3 21V3H27V21H3Z"/><path stroke-width="3.5" d="'+['M3 3H27','M3 21V3H27','M3 21V3H27V21'][i]+'"/></svg>'+v);
+choice('#shapes',shapes,'shape',(v,i)=>'<svg viewBox="0 0 30 24"><path stroke-dasharray="2 3" stroke-width="1" d="M3 21V3H27V21H3Z"/><path stroke-width="3.5" d="'+['M3 3H27','M3 21V3H27','M3 21V3H27V21','M12 12h6'][i]+'"/></svg>'+v);
 choice('#colors',colors,'color',([name,c])=>'<span style="background:'+c+'"><span class="sr">'+name+'</span></span>');
 choice('#walls',materials,'wall',([title,caption],i)=>'<i class="swatch w'+i+'"></i><span>'+title+'<small>'+caption+'</small></span><b></b>');
 for(const [key,[name,price]] of Object.entries(options)){
@@ -80,15 +93,69 @@ presets.forEach(([title],i)=>{
  b.onclick=()=>{state={...preset(i),brand:state.brand,color:state.color};selected=i;setPlan(false);refresh()};
  $('#presets').append(b);
 });
+let standardChoice={size:1,shape:1,selected:1},largeChoice={size:0,shape:3,truss:'portal'};
+function changeMode(large){
+ if(large===!!state.truss)return;
+ if(large){
+  standardChoice={size:state.size,shape:state.shape,selected};
+  Object.assign(state,largeChoice);selected=-1;
+ }else{
+  largeChoice={size:state.size,shape:state.shape,truss:state.truss};
+  state.size=standardChoice.size;state.shape=standardChoice.shape;
+  selected=standardChoice.selected;
+  if(Object.keys(options).some(k=>!!state[k]!==!!presets[selected]?.[1][k])||state.wall)selected=-1;
+  delete state.truss;
+ }
+ setPlan(false);refresh();
+}
+for(const [type,[label]] of Object.entries(trusses)){
+ const b=document.createElement('button');b.dataset.type=type;
+ b.innerHTML='<img alt="" src="media/'+type+'.png"><span>'+label+'<small></small></span>';
+ b.onclick=()=>{state.truss=type;refresh()};
+ $('#trussTypes').append(b);
+}
+function displayMode(large){
+ changeMode(large);
+ const target=large?'#truss':'#builder';
+ history.replaceState(null,'',target);
+ window.dispatchEvent(new Event('hashchange'));
+}
+$('#largeMode').onclick=()=>displayMode(true);
+$('#standardMode').onclick=()=>displayMode(false);
+function followMode(){
+ if(location.hash==='#truss')changeMode(true);
+ if(location.hash==='#builder')changeMode(false);
+}
+window.addEventListener('hashchange',followMode);
+document.addEventListener('click',event=>{
+ const a=event.target.closest('a[href="#truss"],a[href="#builder"]');
+ if(a)changeMode(a.hash==='#truss');
+});
 function draw(){
- if(model)model.build({...state,dims:sizes[state.size],palette:colors[state.color].slice(1)});
+ if(model)model.build({...state,dims:dimensions(state),palette:colors[state.color].slice(1)});
  else {
-  const [w,d]=sizes[state.size],wall=state.shape;
-  $('#model').innerHTML='<div class="fallback" style="aspect-ratio:'+w+'/'+d+';color:'+colors[state.color][1]+';border-left-width:'+(wall?8:0)+'px;border-right-width:'+(wall===2?8:0)+'px"><strong>'+safe(state.brand||'Ваш бренд')+' · '+materials[state.wall][0]+'</strong>'+(state.tv?'<em>Экран</em>':'')+(state.lounge?'<span>■ ◯ ■</span>':state.set?'<span>● ◯ ●</span>':'')+(state.green?'<i>♣</i>':'')+(state.desk?'<b>Ресепшен</b>':'')+(state.rack?'<u>Стеллаж</u>':'')+'</div>';
+  const [w,d]=dimensions(state),wall=state.shape===3?0:state.shape;
+  $('#model').innerHTML='<div class="fallback" style="aspect-ratio:'+w+'/'+d+';color:'+colors[state.color][1]+';border-left-width:'+(wall?8:0)+'px;border-right-width:'+(wall===2?8:0)+'px"><strong>'+safe(state.brand||'Ваш бренд')+' · '+(state.truss?trusses[state.truss][0]:materials[state.wall][0])+'</strong>'+(state.tv?'<em>Экран</em>':'')+(state.lounge?'<span>■ ◯ ■</span>':state.set?'<span>● ◯ ●</span>':'')+(state.green?'<i>♣</i>':'')+(state.desk?'<b>Ресепшен</b>':'')+(state.rack?'<u>Стеллаж</u>':'')+'</div>';
  }
 }
 function refresh(){
- const q=quote(state),[w,d]=sizes[state.size];
+ const q=quote(state),[w,d]=dimensions(state),large=!!state.truss;
+ $('#largeOptions').hidden=!large;
+ $('#presets').hidden=large;
+ $('#switchLarge').hidden=large;
+ $('#standardMode').setAttribute('aria-pressed',!large);
+ $('#largeMode').setAttribute('aria-pressed',large);
+ $('#shapes').lastElementChild.hidden=!large;
+ $('#materialStep').hidden=state.shape===3;
+ [...$('#sizes').children].forEach((b,i)=>b.textContent=(large?largeSizes:sizes)[i].join(' × '));
+ if(large){
+  $('#trussText').textContent=trusses[state.truss][1]+' Монтаж в цену не входит.';
+  for(const b of $('#trussTypes').children){
+   b.setAttribute('aria-pressed',state.truss===b.dataset.type);
+   b.querySelector('small').textContent='+'+money(trussCost(b.dataset.type,w,d));
+  }
+ }
+
  $('#total').textContent=money(q.total);$('#area').textContent=size(state)+' · '+w*d+' м²';
  for(const [id,index] of Object.entries({presets:selected,sizes:state.size,shapes:state.shape,walls:state.wall,colors:state.color})){
   [...$('#'+id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
@@ -143,7 +210,7 @@ function compare(){
 $('#saved').onclick=compare;
 inside.onclick=e=>{
  const d=e.target.dataset;
- if(d.load!==undefined){state={...saved[d.load]};selected=-1;setPlan(false);refresh();modal.close();$('#builder').scrollIntoView()}
+ if(d.load!==undefined){state={...saved[d.load]};selected=-1;setPlan(false);refresh();displayMode(!!state.truss);modal.close();$('#builder').scrollIntoView()}
  if(d.delete!==undefined){saved.splice(Number(d.delete),1);persist();compare()}
 };
 const stock=[
@@ -151,21 +218,6 @@ const stock=[
 ];
 $('#stock').innerHTML=stock.map(([id,name,url])=>'<a href="https://www.art-active24.ru/'+url+'/" target="_blank" rel="noopener"><img src="media/m'+id+'.jpg" loading="lazy" alt="">'+name+' ↗</a>').join('');
 $('#getset').onclick=()=>{state.set=true;state.lounge=false;selected=-1;refresh();$('#builder').scrollIntoView()};
-const trusses=[
- ['portal','Входной портал из ферм','Обозначим вход в экспозицию. На верхней перекладине разместим название бренда, по бокам поставим свет.'],
- ['perimeter','Фермы по периметру островного стенда','Поднимем свет и вывеску над зоной презентации. Оставим проходы открытыми для посетителей с разных сторон.'],
- ['ring','Кольцевая ферма с круговой вывеской','Круговая вывеска поможет найти стенд из разных проходов. Возможность подвеса проверим с площадкой.']
-];
-let trussIndex=0;
-function selectTruss(i){
- trussIndex=i;
- const [file,alt,copy]=trusses[i];
- $('#trussImage').src='media/'+file+'.png';$('#trussImage').alt=alt;
- $('#trussText').textContent=copy;
- [...$('#trussTypes').children].forEach((button,n)=>button.setAttribute('aria-pressed',n===i));
-}
-[...$('#trussTypes').children].forEach((button,i)=>button.onclick=()=>selectTruss(i));
-selectTruss(0);
 const ideas=[
  ['Остров','Открыт со всех сторон','Расположим демонстрацию в центре, а переговоры и хранение уберём из потока гостей.','mkn-1','Визуализация'],
  ['Два этажа','Переговоры над экспозицией','Оставим первый этаж для демонстрации продукта. Возможность второго этажа проверим по требованиям площадки.','cnc-1','Визуализация'],
@@ -205,9 +257,9 @@ document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-lead]');
  if(btn){
   let copy='Уточним дату, площадь и предложим подходящий комплект.';
-  if(btn.closest('#truss'))copy=trusses[trussIndex][1]+'. Уточним размеры площадки, оборудование и условия монтажа. Подготовим эскиз и отдельную смету аренды.';
+
   if(btn.closest('#project'))copy=ideas[idea][0]+'. После звонка подготовим проектное предложение с эскизом, планировкой и сметой аренды.';
-  if(btn.closest('#builder'))copy=size(state)+', '+materials[state.wall][0]+' · '+money(quote(state).total)+' за мероприятие. Уточним сроки, монтаж и доставку.';
+  if(btn.closest('#builder'))copy=(state.truss?'Фермы · '+trusses[state.truss][0]+' · ':'')+size(state)+', '+(state.shape===3?'без стен':materials[state.wall][0])+' · '+money(quote(state).total)+' за мероприятие. Уточним сроки, монтаж и доставку.';
   if(btn.closest('#furniture'))copy='Проверим свободную мебель и уточним, какие позиции войдут в аренду без доплаты.';
   open(btn.dataset.lead,'<p>'+copy+'</p><form>'+formHTML+'</form>');inside.querySelector('input').focus();
  }
@@ -218,5 +270,5 @@ $('#top').addEventListener('submit',e=>{
  e.target.querySelector('small').textContent=valid?'Номер проверен. В макете заявка не отправлена.':'Проверьте номер. Введите 10 цифр или 11 с кодом 7 или 8.';
  input.setAttribute('aria-invalid',!valid);if(valid)input.value='';else input.focus();
 });
-count();refresh();
+count();refresh();followMode();
 })();
