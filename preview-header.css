@@ -1,0 +1,57 @@
+/* Локальная обвязка шаблона Арта. Не переносить на сайт. */
+body{margin:0}
+body::-webkit-scrollbar{width:8px}
+body::-webkit-scrollbar-track{background-color:#d4cfcf;border-radius:5px}
+body::-webkit-scrollbar-thumb{background-color:#706eb8;border-radius:5px}
+:root{--art-sticky:80px;--art-frame-height:118px;--art-bottom:0px}
+#art-preview{height:var(--art-frame-height)}
+#art-preview:empty{height:0}
+#art-preview .header .hbl .meals-link :is(path,span){color:#705abf!important;stroke:currentColor!important}
+#art-preview .header .hbl .meals-link span{font-weight:600;stroke:none!important}
+#art-preview .drawer-menu__tabcontent-item.meals-link span,#art-preview .drawer-mobile__tabs-content-item.meals-link span{color:#705abf;font-weight:600}
+#art-preview .drawer-mobile__tabs-content-item.meals-link{text-decoration:none}
+@media(max-width:600px){
+ #art-preview .header .header-bot__links{padding-inline:10px}
+ #art-preview .header .hbl,#art-preview .header .hbl__pin{gap:7px}
+ #art-preview .header .hbl__lane{gap:16px;mask-image:none}
+ #art-preview .header .hbl__nx{margin-left:0}
+ #art-preview .header .hbl a{gap:4px}
+}
+@media(max-width:389px){
+ #art-preview .hbl__pin>a svg,#art-preview .hbl-dd>a svg{display:none}
+}
+@media(max-width:345px){
+ #art-preview .header .header-bot__links{padding-inline:6px}
+ #art-preview .header .hbl a span{font-size:11px!important}
+}
+#art-footer{padding-bottom:var(--art-bottom)}
+#obedy #top{scroll-margin-top:var(--art-frame-height)}
+#obedy .wrap{width:min(1268px,calc(100% - 30px))}
+@media(max-width:1200px){
+ :root{--art-bottom:50px}
+ #art-preview .header__drop-head--mob svg{display:block}
+ #obedy .wrap{width:calc(100% - 32px)}
+}
+@media(max-width:768px){
+ :root{--art-sticky:64px;--art-frame-height:106px}
+}
+body:has(.drawer-menu--open,.drawer-mobile__tabs-wrapper--visible,.mobile-about-menu.show){overflow:hidden}
+#art-preview:has(.drawer-menu--open) .header-bot__links{display:none!important}
+#art-preview .header__input-box{position:relative}
+#art-preview .header__input{min-width:0;text-overflow:ellipsis}
+#art-preview .header__drop-head:focus-visible,#art-preview .link-head:focus-visible{outline:2px solid #705abf;outline-offset:3px}
+#art-preview [data-route]{cursor:pointer}
+#art-preview .cart-count[hidden]{display:none!important}
+#art-preview .cart-count:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center}
+#art-preview .preview-results{position:absolute;top:calc(100% + 8px);left:0;min-width:100%;width:320px;max-height:55dvh;overflow:auto;z-index:42;background:white;padding:8px;border-radius:16px;box-shadow:0 12px 40px #27194524}
+#art-preview .preview-results a,#art-preview .preview-results p{display:block;color:#353535;padding:10px;font-size:14px;line-height:1.35;border-radius:10px}
+#art-preview .preview-results a:hover,#art-preview .preview-results a:focus{background:#f1eefc;color:#705abf}
+#art-preview .header__input-box:has(.preview-results:not([hidden])){overflow:visible}
+#art-preview .preview-results[hidden],#art-preview .preview-mobile-input[hidden]{display:none}
+#art-preview .preview-mobile-input{display:block;position:fixed;top:var(--art-sticky);left:12px;right:12px;padding:12px;background:#fff;border-radius:16px;box-shadow:0 12px 40px #27194524;z-index:140}
+#art-preview .preview-mobile-input input{width:100%;border:1px solid #ddd6f3;padding:10px;border-radius:12px;font:16px "Golos Text",sans-serif}
+#art-preview .preview-mobile-input .preview-results{position:static;box-shadow:none;padding:6px 0 0;width:100%}
+.dev-notice{border:0;border-radius:20px;max-width:min(400px,85vw);color:#221f31;padding:24px;font:16px/1.5 "Golos Text",sans-serif}
+.dev-notice::backdrop{background:#1b16265c}
+.dev-notice button,.dev-notice a{font:inherit;cursor:pointer;color:#705abf}
+.dev-notice button{border:0;background:#f1eefc;border-radius:10px;padding:8px 14px;float:right}
