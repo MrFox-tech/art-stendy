@@ -1,21 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" role="img" aria-label="Схема промостенда по фотографии">
- <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#ded9ed"/></pattern></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" role="img" aria-label="Схема промостенда Дикси с модулями Кайт и поднятой угловой опорой">
+ <defs>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#ded9ed"/></pattern>
+  <linearGradient id="grass" x2="0.35" y2="1"><stop stop-color="#afd1be"/><stop offset="1" stop-color="#e0edd7"/></linearGradient>
+  <linearGradient id="roof" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dad8ee"/></linearGradient>
+  <g id="flag" fill="#ff9636" stroke="#a86429" stroke-width="1.5"><path d="M0 0v-104q0-30 25-35v119H0"/><path d="M-7 0H9"/></g>
+  <g id="cup" fill="#ffbd66" stroke="#503272" stroke-width="1"><path d="M0 0h12l-2 14H2Z"/><path d="M0 0h12" stroke="white" stroke-width="3"/></g>
+  <g id="row"><use href="#cup"/><use href="#cup" x="21"/><use href="#cup" x="42"/><use href="#cup" x="63"/><use href="#cup" x="84"/><use href="#cup" x="105"/><use href="#cup" x="126"/><use href="#cup" x="147"/><use href="#cup" x="168"/></g>
+  <path id="poles" d="M92 195v76M159 149v139M300 151v170M622 40l4 337M752 151v168"/>
+  <path id="edges" d="M92 195 159 149 300 151 622 40 752 151M159 149 356 191 497 151 622 40M300 151 356 191M497 151H752"/>
+ </defs>
  <rect width="800" height="460" fill="#f3f1fa"/><rect width="800" height="460" fill="url(#grid)"/>
- <g stroke="#423572" stroke-width="2.4" stroke-linejoin="round" fill="white">
- <path d="M70 340 177 245H730L632 340Z" fill="#d9e8d9"/>
- <path d="M177 245V125H730V245Z" fill="#7355be"/>
- <path d="M182 194Q235 153 300 181T436 180T566 180T725 173M181 205Q235 164 300 192T436 191T566 191T725 184" stroke="#ffda50" stroke-width="6" fill="none"/>
- <path d="M74 165 174 88 279 165 382 88 483 165 583 88 688 165 730 125 625 48 525 125 424 48 321 125 216 48 116 125Z" fill="#fdfcff"/>
- <path d="M174 88 216 48 321 125 279 165ZM382 88 424 48 525 125 483 165ZM583 88 625 48 730 125 688 165Z" fill="#d6d1ed"/>
- <path d="M74 165H688M74 165V339M279 165V339M483 165V339M688 165V287M177 165V244M730 126V246" fill="none" stroke-width="6"/>
- <path d="M155 238h83v53h-83zM155 238l19-15h83l-19 15ZM238 238l19-15v53l-19 15ZM517 241l20-15h98l-20 15ZM615 241l20-15v61l-20 16Z" fill="#eee9fd"/>
- <path d="M517 241h98v62h-98z" fill="#6944b0"/>
- <path d="M529 253h37v37h-37zM534 258h9v9h-9zM551 260h10v9h-10zM534 275h10v10h-10zM551 275h5v5h5v6" stroke-width="3"/>
- <path d="M545 196h99M545 216h99" stroke="#ffcc47" stroke-width="4"/>
- <path d="M405 282l-38-33-20 33h58l-22-47m-25 12h26" fill="none"/>
- <circle cx="347" cy="282" r="20" fill="none"/><circle cx="405" cy="282" r="20" fill="none"/>
- <g font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#302655" stroke="none" text-anchor="middle">
-  <text x="400" y="30">Навес</text><text x="195" y="410">Стойка</text><text x="386" y="410">Декор</text><text x="564" y="410">Выдача кофе</text>
- </g><path d="M195 291v90m190-92v92m179-78v78" fill="none" stroke-dasharray="6 5"/>
+ <g stroke="#483a74" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M68 269 247 239 753 316 631 381 301 325Z" fill="url(#grass)"/>
+  <use href="#flag" transform="translate(50 280) scale(.8)"/><use href="#flag" transform="translate(108 284) scale(.65)"/>
+  <path d="M247 246V188L356 191V268Z" fill="#5842a5"/>
+  <path d="M356 191 497 151V294L356 268Z" fill="#5b3ba5"/>
+  <path d="M497 151H752V319L497 294Z" fill="#49328c"/>
+  <g fill="none" stroke="#ffd04d" stroke-width="3.3">
+   <path d="M252 218l38 3m-38 3 38 3m-38 3 38 3M357 248q48-8 71 33m-71-25q42-8 61 23m-61-16q34-7 50 14"/>
+   <path d="M497 174q53 42 39 110m-39-98q41 38 30 95m-30-82q31 33 21 81M751 239q-52-19-108 32m108-23q-50-19-104 32m104-23q-43-18-94 26"/>
+  </g>
+  <g transform="translate(430 219) rotate(-8)" fill="none">
+   <g stroke="#241541" stroke-width="4"><circle cx="-31" cy="-10" r="20"/><circle cx="31" cy="-10" r="20"/></g>
+   <path d="M-31-10 1-7-15 17-31-10M-15 17l35 1L1-7M31-10 18 23h10M-15 17l-2 8h-7" stroke="#ffb448" stroke-width="3.4"/>
+  </g>
+  <use href="#row" x="550" y="185"/><use href="#row" x="550" y="209"/>
+  <path d="M190 245l41 5v27l-41-6zM190 245l13-5 41 5-13 5zM231 250l13-5v26l-13 6z" fill="#7954be"/>
+  <path d="M448 239 492 226 677 236 637 253Z" fill="#f2e4d7"/>
+  <path d="M637 253l40-17v75l-40 23z" fill="#52328d"/>
+  <path d="M448 239l189 14v81l-189-26z" fill="#7953c4"/>
+  <path d="M451 244l64 5-64 50z" fill="#ffb739" stroke="none"/>
+  <g transform="matrix(1 .11 0 1 463 252)" stroke="#302655">
+   <rect width="47" height="47" rx="3" fill="white" stroke="none"/>
+   <path d="M5 5h13v13H5zM29 5h13v13H29zM5 29h13v13H5zM23 6v17h10v5h9v12h-6v-6H23v7M5 23h12" stroke-width="3" fill="none"/>
+  </g>
+  <g font-family="Arial,sans-serif" text-anchor="middle" font-weight="bold" fill="#fff" stroke="none">
+   <text font-size="17" x="562" y="286" transform="rotate(6 562 286)">КОФЕ</text>
+   <text font-size="16" x="555" y="171">ДИКСИ</text>
+  </g>
+  <path d="M664 290l30-13 41 5-28 15z" fill="#b42c53"/><path d="M664 290l43 7v46l-43-6Z" fill="#fff"/><path d="M707 297l28-15v41l-28 20Z" fill="#dbd6e9"/>
+  <path d="M92 195 159 149 356 191 247 202Z" fill="#d3d0e3"/>
+  <path d="M159 149 300 151 356 191Z" fill="#f7f6fe"/>
+  <path d="M300 151 622 40 497 151 356 191Z" fill="url(#roof)"/>
+  <path d="M622 40 752 151 497 151Z" fill="#c6c2dd"/>
+  <path d="M300 151H497" stroke="#aaa4c6" stroke-width="1.6"/>
+  <use href="#edges" fill="none" stroke-width="8"/><use href="#edges" fill="none" stroke="#fff" stroke-width="4.3"/>
+  <g fill="white"><ellipse cx="92" cy="271" rx="7" ry="2"/><ellipse cx="159" cy="288" rx="8" ry="2"/><ellipse cx="300" cy="321" rx="10" ry="3"/><ellipse cx="626" cy="377" rx="13" ry="4"/></g>
+  <use href="#poles" fill="none" stroke-width="10"/><use href="#poles" fill="none" stroke="white" stroke-width="6.2"/>
+  <g fill="#fff"><circle cx="159" cy="149" r="5"/><circle cx="300" cy="151" r="5"/><circle cx="622" cy="40" r="6"/></g>
+  <g fill="none" stroke-dasharray="5 5" stroke-width="1.8">
+   <path d="M267 54H362L442 117M211 277V391M401 242V391M557 303V391"/>
+  </g>
+  <g fill="#473777" stroke="none"><circle cx="442" cy="117" r="4"/><circle cx="211" cy="277" r="4"/><circle cx="401" cy="242" r="4"/><circle cx="557" cy="303" r="4"/></g>
+  <g fill="#302655" stroke="none" font-family="Arial,sans-serif" font-weight="bold" font-size="21">
+   <text x="52" y="62" font-size="25">Модули «Кайт»</text>
+   <g text-anchor="middle"><text x="211" y="422">Стойка</text><text x="401" y="422">Декор</text><text x="581" y="422">Выдача кофе</text></g>
+  </g>
  </g>
 </svg>

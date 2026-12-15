@@ -504,7 +504,7 @@
 }
 
 #top #furniture,#top #cases,#top #factory{scroll-margin-top:calc(var(--art-frame-height) + 10px)}
-#top .case-image img[src$=".svg"]{object-fit:contain}
+#top .case-image img[src*=".svg"]{object-fit:contain}
 #top .budget .total small,#top .budget .total strong{white-space:nowrap}
 #top #model{max-height:calc(100dvh - var(--art-sticky) - var(--art-bottom) - 242px)}
 @media(max-width:760px){

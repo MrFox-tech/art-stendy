@@ -335,7 +335,7 @@ for(const card of document.querySelectorAll('[data-case]')){
  const toggle=card.querySelector('button'),image=card.querySelector('img'),description=image.alt;
  toggle.onclick=()=>{
   const plan=toggle.getAttribute('aria-pressed')!=='true';
-  image.src='media/showcase/'+card.dataset.case+(plan?'.svg':'.jpg');
+  image.src='media/showcase/'+card.dataset.case+(plan?'.svg':'.jpg')+(plan&&card.dataset.case==='diksi'?'?v=kite1':'');
   image.alt=plan?'Схема по фотографии. '+description:description;
   toggle.setAttribute('aria-pressed',plan);
   toggle.textContent=plan?'Показать фото':'Показать схему';
