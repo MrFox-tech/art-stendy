@@ -9,13 +9,13 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="dev-frame/frame.css?v=1f1485013250">
 <link rel="stylesheet" href="preview-header.css?v=3adda4dac7d7">
-<link rel="stylesheet" href="style.css?v=d34ca309f31d">
+<link rel="stylesheet" href="style.css?v=aaa1883e1f10">
 <script defer src="dev-frame/frame.js?v=574396e8d2f5"></script>
 <script defer src="dev-frame/navigation.js?v=3694f8f8284c"></script>
-<script defer src="preview-header.js?v=66f032939b4e"></script>
+<script defer src="preview-header.js?v=8f49c60bd0fd"></script>
 <script defer src="three.min.js?v=170c6789f432"></script>
-<script defer src="scene.js?v=e820cbcb53dc"></script>
-<script defer src="app.js?v=f31ec1ffa6f5"></script>
+<script defer src="scene.js?v=51eb99557914"></script>
+<script defer src="app.js?v=3e18e308554c"></script>
 </head>
 <body>
 <div id="art-preview" class="art-frame"></div>
@@ -53,13 +53,11 @@
  <div class="heading"><div><div class="over">Аренда от собственника · демо-цены</div><h2>Конструктор стенда</h2></div>
  <button class="outline" id="saved"><svg><use href="#save"/></svg>Мои варианты <span>0</span></button></div>
  <div id="truss" class="mode-switch" aria-label="Вариант застройки">
-  <button id="standardMode" aria-pressed="true"><svg><use href="#cube"/></svg>Готовые стенды</button>
-  <button id="largeMode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 21V4h20v17h-3V8H5v13ZM2 4l5 4 5-4 5 4 5-4M2 12l3 4-3 4m20-8-3 4 3 4"/></svg>Крупные стенды на фермах</button>
+  <button id="standardMode" aria-pressed="true"><svg><use href="#cube"/></svg>Готовые решения</button>
+  <button id="largeMode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 21V4h20v17h-3V8H5v13ZM2 4l5 4 5-4 5 4 5-4M2 12l3 4-3 4m20-8-3 4 3 4"/></svg>Крупные стенды</button>
+  <a id="projectMode" href="#project"><svg viewBox="0 0 24 24"><path d="M3 20V4h10M4 20h17v-9M9 15l4-1L22 5l-3-3-9 9-1 4Zm8-11 3 3"/></svg>Индивидуальный проект</a>
  </div>
- <div id="largeOptions" hidden>
-  <div id="trussTypes" aria-label="Форма конструкции"></div>
-  <p id="trussText" aria-live="polite"></p>
- </div>
+ <div id="layouts" class="presets" aria-label="Планировка крупного стенда" hidden></div>
  <div id="presets" class="presets" aria-label="Готовые варианты"></div>
  <div class="studio">
   <div class="visual">
@@ -73,14 +71,19 @@
   </div>
   <div class="controls">
    <div class="step"><h3>Размер площадки <small>в метрах</small></h3><div id="sizes" class="selects"></div></div>
-   <div class="step"><h3>Расположение стен</h3><div id="shapes" class="selects"></div></div>
+   <div class="step" id="largeOptions" hidden>
+    <h3>Фермы <small>по желанию</small></h3>
+    <div id="trussTypes" aria-label="Форма конструкции"></div>
+    <p id="trussText" aria-live="polite"></p>
+   </div>
+   <div class="step" id="shapeStep"><h3>Расположение стен</h3><div id="shapes" class="selects"></div></div>
    <div class="step" id="materialStep"><h3>Материал стен</h3><div id="walls"></div><p id="economy"></p></div>
    <div class="step"><h3>Оформление</h3><div class="brand"><input aria-label="Название на стенде" id="brand" maxlength="24" placeholder="Ваш бренд" autocomplete="off"><div id="colors"></div></div></div>
    <div class="step"><h3>Мебель и оборудование</h3><div id="extras"></div></div>
    <small class="note">Тестовые цены и комплект. Доставку, монтаж и услуги площадки считаем отдельно.</small>
   </div>
  </div>
- <div class="question"><a href="#truss" id="switchLarge" class="link">Добавить фермы <svg><use href="#arrow"/></svg></a><span>Нужен другой размер или несколько зон?</span><a href="#project" class="link">Обсудить свой проект <svg><use href="#arrow"/></svg></a></div>
+ <div class="question"><a href="#truss" id="switchLarge" class="link">Крупные стенды и фермы <svg><use href="#arrow"/></svg></a><span>Нужен другой размер или несколько зон?</span><a href="#project" class="link">Обсудить свой проект <svg><use href="#arrow"/></svg></a></div>
 </section>
 <section id="furniture" class="block">
  <div class="over">Всё в одном месте</div>
@@ -96,7 +99,10 @@
   <p>Арендовать можно и сложный стенд. Подберём основу, мебель и технику из своего парка. Нестандартные детали изготовим под вас. Подготовим эскиз с планировкой и смету.</p>
   <div id="ideas"></div>
   <h3 id="ideaTitle"></h3><p id="ideaText"></p>
-  <button class="btn" data-lead="Получить эскизное предложение">Запросить эскиз <svg><use href="#arrow"/></svg></button>
+  <div class="buttons project-actions">
+   <button id="similar" class="btn"><svg><use href="#cube"/></svg>Собрать похожий в 3D</button>
+   <button class="btn" data-lead="Запросить индивидуальный эскиз">Запросить индивидуальный эскиз <svg><use href="#arrow"/></svg></button>
+  </div>
  </div>
  <figure><img id="example" alt="" loading="lazy"><figcaption id="caption"></figcaption><div><button id="prev" aria-label="Предыдущий пример">←</button><button id="next" aria-label="Следующий пример">→</button></div></figure>
 </section>

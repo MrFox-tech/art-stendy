@@ -7,14 +7,24 @@ const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAl
 const sizes=[[3,2],[3,3],[4,3],[5,3]];
 const largeSizes=[[6,4],[8,4],[8,6],[10,6]];
 const shapes=['Прямая','Углом','Ниша','Без стен'];
+const layouts={
+ island:['Остров','Открыт с четырёх сторон',3,'M9 6h12v12H9zM3 18h4v3H3zM23 3h4v3h-4z'],
+ corner:['Угловой','Две смежные стены',1,'M3 21V3h24M8 16h6v4H8zM21 7a3 3 0 1 0 .1 0'],
+ linear:['Линейный','Вдоль прохода',0,'M3 3h24M6 15h7v4H6zM20 8h5v9h-5z'],
+ lounge:['Лаунж','Диван и зона встреч',0,'M3 3h24M5 7h12v5H5zM21 9h4v4h-4zM10 15h4v4h-4zM17 15h4v4h-4z']
+};
 const trusses={
+ none:['Без ферм','Можно добавить входной портал, раму по периметру или подвесное кольцо.'],
  portal:['Портал','Обозначим вход на стенд и разместим название бренда над проходом.'],
  perimeter:['Периметр','Соберём раму по контуру стенда для света и вывесок.'],
  ring:['Кольцо','Круговую вывеску видно из разных проходов. Подвес согласуем с площадкой.']
 };
-const dimensions=s=>(s.truss?largeSizes:sizes)[s.size];
+const isLarge=s=>!!(s.layout||s.truss||s.large);
+const dimensions=s=>(isLarge(s)?largeSizes:sizes)[s.size];
+const layoutName=s=>layouts[s.layout]?.[0]||shapes[s.shape];
 function trussCost(type,w,d){
  // Sample event rates for layout comparison only.
+ if(type==='none')return 0;
  return type==='portal'?18000+w*2000:type==='perimeter'?32000+(w+d)*3900:28000+d*6300;
 }
 
@@ -40,6 +50,8 @@ function size(s){return dimensions(s).join(' × ')+' м'}
 function quote(s){
  const [w,d]=dimensions(s),length=s.shape===3?0:w+d*s.shape;
  const rows=[
+  ...(s.layout==='island'?[['Брендированная колонна в центре',12000]]:[]),
+  ...(s.layout==='lounge'?[['Двухместный диван',3600]]:[]),
   ...(s.truss?[['Аренда ферм · '+trusses[s.truss][0],trussCost(s.truss,w,d)]]:[]),
   ...(length?[['Аренда стен · '+materials[s.wall][0]+' · '+length+' пог. м',length*materials[s.wall][2]],
    ['Печать графики · '+length*2.5+' м²',length*2.5*640]]:[]),
@@ -50,11 +62,11 @@ function quote(s){
 }
 function summary(s){
  const q=quote(s);
- return '<h3>'+safe(s.brand||'Стенд')+' · '+size(s)+' · '+shapes[s.shape]+'</h3><p>'+colors[s.color][0]+' цвет</p>'+
+ return '<h3>'+safe(s.brand||'Стенд')+' · '+size(s)+' · '+layoutName(s)+'</h3><p>'+colors[s.color][0]+' цвет</p>'+
  q.rows.map(([label,price])=>'<div class="line"><span>'+label+'</span><b>'+money(price)+'</b></div>').join('')+
  '<div class="line"><b>За мероприятие</b><b>'+money(q.total)+'</b></div>'+
  '<p class="saving">'+(s.set?'Стол и два стула входят без доплаты. ':'')+
- (!q.length?'Открытый стенд без стен':s.wall===0?'Баннер дешевле Octanorm на '+money(q.length*(materials[1][2]-materials[0][2])):'С баннером дешевле на '+money(q.length*(materials[s.wall][2]-materials[0][2])))+'.</p><small>Демо-расчёт. Доставка, монтаж, демонтаж и услуги площадки отдельно. Бесплатный набор мебели приведён для примера.</small>';
+ (!q.length?'Открытая планировка':s.wall===0?'Баннер дешевле Octanorm на '+money(q.length*(materials[1][2]-materials[0][2])):'С баннером дешевле на '+money(q.length*(materials[s.wall][2]-materials[0][2])))+'.</p><small>Демо-расчёт. Доставка, монтаж, демонтаж и услуги площадки отдельно. Бесплатный набор мебели приведён для примера.</small>';
 }
 const modal=$('#modal'),inside=$('#inside');
 function open(title,html){
@@ -93,25 +105,41 @@ presets.forEach(([title],i)=>{
  b.onclick=()=>{state={...preset(i),brand:state.brand,color:state.color};selected=i;setPlan(false);refresh()};
  $('#presets').append(b);
 });
-let standardChoice={size:1,shape:1,selected:1},largeChoice={size:0,shape:3,truss:'portal'};
+let standardChoice={state:preset(1),selected:1},largeChoice=null;
+function largePreset(layout,source){
+ return {size:0,wall:0,brand:source.brand,color:source.color,layout,shape:layouts[layout][2],
+  desk:layout!=='lounge',set:layout!=='lounge',lounge:layout==='lounge',green:true,
+  tv:layout==='linear',rack:layout==='corner'};
+}
+function chooseLayout(layout,fromExample=false){
+ const next=largePreset(layout,state);
+ if(!fromExample)Object.assign(next,{size:state.size,wall:state.wall,truss:state.truss});
+ state=next;selected=-1;setPlan(false);refresh();
+}
+for(const [key,[label,info,,drawing]] of Object.entries(layouts)){
+ const b=document.createElement('button');b.dataset.layout=key;
+ b.innerHTML='<svg viewBox="0 0 30 24" aria-hidden="true"><path stroke-dasharray="2 3" stroke-width="1" d="M3 21V3H27V21H3Z"/><path d="'+drawing+'"/></svg><span>'+label+'<small>'+info+'</small></span>';
+ b.onclick=()=>{if(state.layout!==key)chooseLayout(key)};
+ $('#layouts').append(b);
+}
 function changeMode(large){
- if(large===!!state.truss)return;
+ if(large===isLarge(state))return;
+ const {brand,color}=state;
  if(large){
-  standardChoice={size:state.size,shape:state.shape,selected};
-  Object.assign(state,largeChoice);selected=-1;
+  standardChoice={state,selected};
+  state={...(largeChoice||largePreset('island',state)),brand,color};selected=-1;
  }else{
-  largeChoice={size:state.size,shape:state.shape,truss:state.truss};
-  state.size=standardChoice.size;state.shape=standardChoice.shape;
+  largeChoice=state;
+  state={...standardChoice.state,brand,color};
   selected=standardChoice.selected;
-  if(Object.keys(options).some(k=>!!state[k]!==!!presets[selected]?.[1][k])||state.wall)selected=-1;
-  delete state.truss;
  }
  setPlan(false);refresh();
 }
 for(const [type,[label]] of Object.entries(trusses)){
  const b=document.createElement('button');b.dataset.type=type;
- b.innerHTML='<img alt="" src="media/'+type+'.png"><span>'+label+'<small></small></span>';
- b.onclick=()=>{state.truss=type;refresh()};
+ const preview=type==='none'?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>':'<img alt="" src="media/'+type+'.png">';
+ b.innerHTML=preview+'<span>'+label+'<small></small></span>';
+ b.onclick=()=>{if(type==='none')delete state.truss;else state.truss=type;refresh()};
  $('#trussTypes').append(b);
 }
 function displayMode(large){
@@ -120,6 +148,12 @@ function displayMode(large){
  history.replaceState(null,'',target);
  window.dispatchEvent(new Event('hashchange'));
 }
+$('#projectMode').onclick=event=>{
+ event.preventDefault();
+ if(location.hash!=='#project')history.pushState(null,'','#project');
+ window.dispatchEvent(new Event('hashchange'));
+ $('#project').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+};
 $('#largeMode').onclick=()=>displayMode(true);
 $('#standardMode').onclick=()=>displayMode(false);
 function followMode(){
@@ -132,15 +166,18 @@ document.addEventListener('click',event=>{
  if(a)changeMode(a.hash==='#truss');
 });
 function draw(){
- if(model)model.build({...state,dims:dimensions(state),palette:colors[state.color].slice(1)});
+ if(model)model.build({...state,large:isLarge(state),dims:dimensions(state),palette:colors[state.color].slice(1)});
  else {
   const [w,d]=dimensions(state),wall=state.shape===3?0:state.shape;
-  $('#model').innerHTML='<div class="fallback" style="aspect-ratio:'+w+'/'+d+';color:'+colors[state.color][1]+';border-left-width:'+(wall?8:0)+'px;border-right-width:'+(wall===2?8:0)+'px"><strong>'+safe(state.brand||'Ваш бренд')+' · '+(state.truss?trusses[state.truss][0]:materials[state.wall][0])+'</strong>'+(state.tv?'<em>Экран</em>':'')+(state.lounge?'<span>■ ◯ ■</span>':state.set?'<span>● ◯ ●</span>':'')+(state.green?'<i>♣</i>':'')+(state.desk?'<b>Ресепшен</b>':'')+(state.rack?'<u>Стеллаж</u>':'')+'</div>';
+  $('#model').innerHTML='<div class="fallback" style="aspect-ratio:'+w+'/'+d+';color:'+colors[state.color][1]+';border-left-width:'+(wall?8:0)+'px;border-right-width:'+(wall===2?8:0)+'px"><strong>'+safe(state.brand||'Ваш бренд')+' · '+(isLarge(state)?layoutName(state)+' · '+trusses[state.truss||'none'][0]:materials[state.wall][0])+'</strong>'+(state.tv?'<em>Экран</em>':'')+(state.lounge?'<span>■ ◯ ■</span>':state.set?'<span>● ◯ ●</span>':'')+(state.green?'<i>♣</i>':'')+(state.desk?'<b>Ресепшен</b>':'')+(state.rack?'<u>Стеллаж</u>':'')+'</div>';
  }
 }
 function refresh(){
- const q=quote(state),[w,d]=dimensions(state),large=!!state.truss;
+ const q=quote(state),[w,d]=dimensions(state),large=isLarge(state);
  $('#largeOptions').hidden=!large;
+ $('#layouts').hidden=!large;
+ $('#shapeStep').hidden=large&&!!state.layout;
+ for(const b of $('#layouts').children)b.setAttribute('aria-pressed',state.layout===b.dataset.layout);
  $('#presets').hidden=large;
  $('#switchLarge').hidden=large;
  $('#standardMode').setAttribute('aria-pressed',!large);
@@ -149,10 +186,11 @@ function refresh(){
  $('#materialStep').hidden=state.shape===3;
  [...$('#sizes').children].forEach((b,i)=>b.textContent=(large?largeSizes:sizes)[i].join(' × '));
  if(large){
-  $('#trussText').textContent=trusses[state.truss][1]+' Монтаж в цену не входит.';
+  const type=state.truss||'none';
+  $('#trussText').textContent=trusses[type][1];
   for(const b of $('#trussTypes').children){
-   b.setAttribute('aria-pressed',state.truss===b.dataset.type);
-   b.querySelector('small').textContent='+'+money(trussCost(b.dataset.type,w,d));
+   b.setAttribute('aria-pressed',type===b.dataset.type);
+   b.querySelector('small').textContent=(b.dataset.type==='none'?'':'+')+money(trussCost(b.dataset.type,w,d));
   }
  }
 
@@ -210,7 +248,7 @@ function compare(){
 $('#saved').onclick=compare;
 inside.onclick=e=>{
  const d=e.target.dataset;
- if(d.load!==undefined){state={...saved[d.load]};selected=-1;setPlan(false);refresh();displayMode(!!state.truss);modal.close();$('#builder').scrollIntoView()}
+ if(d.load!==undefined){changeMode(isLarge(saved[d.load]));state={...saved[d.load]};if(state.truss&&!state.layout)state.large=true;selected=-1;setPlan(false);refresh();displayMode(isLarge(state));modal.close();$('#builder').scrollIntoView()}
  if(d.delete!==undefined){saved.splice(Number(d.delete),1);persist();compare()}
 };
 const stock=[
@@ -229,12 +267,19 @@ let idea=0;
 function showIdea(i){
  idea=(i+ideas.length)%ideas.length;
  const [,title,desc,file,caption]=ideas[idea];
+ $('#similar').hidden=idea!==0&&idea!==4;
+ $('#project [data-lead]').classList.toggle('white',!$('#similar').hidden);
  $('#ideaTitle').textContent=title;$('#ideaText').textContent=desc;
  $('#example').src='media/'+file+'.jpg';$('#example').alt=title;$('#caption').textContent=caption;
  [...$('#ideas').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===idea));
 }
 ideas.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>showIdea(i);$('#ideas').append(b)});
 $('#next').onclick=()=>showIdea(idea+1);$('#prev').onclick=()=>showIdea(idea-1);showIdea(0);
+$('#similar').onclick=()=>{
+ displayMode(true);
+ chooseLayout(idea===0?'island':'lounge',true);
+ $('#truss').scrollIntoView({behavior:'instant'});
+};
 const points={
  frame:['Конструкции с нашего склада','Каркас можно арендовать на время выставки. Подберём размер, напечатаем вашу графику и заберём конструкцию после мероприятия.','Перейти в конструктор'],
  tv:['Техника Арт Актив','Экраны и оборудование принадлежат нам. Посмотрите, как будет выглядеть экран на вашем стенде и сколько он добавит к аренде.','Показать стенд с экраном'],
@@ -259,7 +304,7 @@ document.addEventListener('click',e=>{
   let copy='Уточним дату, площадь и предложим подходящий комплект.';
 
   if(btn.closest('#project'))copy=ideas[idea][0]+'. После звонка подготовим проектное предложение с эскизом, планировкой и сметой аренды.';
-  if(btn.closest('#builder'))copy=(state.truss?'Фермы · '+trusses[state.truss][0]+' · ':'')+size(state)+', '+(state.shape===3?'без стен':materials[state.wall][0])+' · '+money(quote(state).total)+' за мероприятие. Уточним сроки, монтаж и доставку.';
+  if(btn.closest('#builder'))copy=(isLarge(state)?layoutName(state)+' · ':'')+(state.truss?'Фермы · '+trusses[state.truss][0]+' · ':'')+size(state)+', '+(state.shape===3?'без стен':materials[state.wall][0])+' · '+money(quote(state).total)+' за мероприятие. Уточним сроки, монтаж и доставку.';
   if(btn.closest('#furniture'))copy='Проверим свободную мебель и уточним, какие позиции войдут в аренду без доплаты.';
   open(btn.dataset.lead,'<p>'+copy+'</p><form>'+formHTML+'</form>');inside.querySelector('input').focus();
  }

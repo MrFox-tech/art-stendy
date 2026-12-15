@@ -180,6 +180,32 @@ function createStand(host, showcase=false) {
   const rods=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,8),frame,transforms.length);
   transforms.forEach((m,i)=>rods.setMatrixAt(i,m));rods.computeBoundingBox();model.add(rods);
  }
+ function island(base,accent,brand){
+  softShadow(model,0,0,2.4,2.4);
+  box(model,1.22,2.83,1.22,0,1.425,0,ink);
+  box(model,1.31,.09,1.31,0,.065,0,base);
+  box(model,1.29,.07,1.29,0,2.82,0,white);
+  for(let n=0;n<4;n++){
+   const face=group(model,0,0,0,n*Math.PI/2);
+   plane(face,1.13,2.59,0,1.44,.617,art(1.13,2.59,base,accent,brand));
+   for(const edge of [-1,1])box(face,.022,2.64,.025,.57*edge,1.435,.626,new T.MeshBasicMaterial({color:0xe1ffff}));
+   for(let j=0;j<5;j++)box(face,.027,1.31,.042,-.49+.054*j,.82,.643,wood);
+  }
+ }
+ function sofa(x,z,base,accent){
+  const g=group(model,x,0,z);
+  softShadow(g,0,0,2.52,1.48);
+  box(g,1.82,.13,.69,0,.095,0,ink);
+  box(g,1.97,.23,.84,0,.24,0,white);
+  box(g,1.97,.52,.16,0,.6,-.35,white).rotation.x=-.09;
+  for(const sign of [-1,1]){
+   box(g,.16,.49,.82,sign*.91,.42,0,white);
+   box(g,.812,.142,.64,sign*.412,.411,.059,0xe9e9f4);
+   box(g,.814,.405,.16,sign*.413,.652,-.177,white).rotation.x=-.13;
+   const pillow=box(g,.31,.31,.12,sign*.61,.64,.005,sign>0?base:accent);
+   pillow.rotation.set(-.26,-sign*.32,sign*.21);
+  }
+ }
  function build(s){
   if(model){
    model.traverse(o=>{if(o.isMesh){if(o.isInstancedMesh)o.dispose();o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});
@@ -237,20 +263,27 @@ function createStand(host, showcase=false) {
    plant(model,hw-.47,hd-.52,.99);
    plant(model,-hw+.52,-hd+.65,1.45);
   }
+  if(s.layout==='island')island(base,accent,brand);
+  if(s.layout==='lounge')sofa(-hw*.32,-hd+.86,base,accent);
   if(s.tv){
-   const x=showcase?.18:Math.min(.46,hw-.69),y=showcase?1.38:1.16;
+   const screen=group(model,0,0,s.layout==='island'?hd+.576:0);
+   const x=s.layout==='island'?0:s.layout==='lounge'?hw*.50:showcase?.18:Math.min(.46,hw-.69),y=showcase?1.38:1.16;
    const tw=showcase?2.12:1.08;
-   if(!showcase){
-    box(model,.053,y,.063,x,y/2,-hd+.077,ink);
-    box(model,.43,.018,.22,x,.01,-hd+.13,ink);
+   if(!showcase&&s.layout!=='island'){
+    box(screen,.053,y,.063,x,y/2,-hd+.077,ink);
+    box(screen,.43,.018,.22,x,.01,-hd+.13,ink);
    }
-   box(model,tw+.064,tw*.56+.064,.115,x,y,-hd+.144,ink);
-   plane(model,tw,tw*.56,x,y,-hd+.203,art(1,.56,'#17183d',base,'','screen'));
-   box(model,.058,.008,.01,x,y-tw*.28-.018,-hd+.206,white);
+   box(screen,tw+.064,tw*.56+.064,.115,x,y,-hd+.144,ink);
+   plane(screen,tw,tw*.56,x,y,-hd+.203,art(1,.56,'#17183d',base,'','screen'));
+   box(screen,.058,.008,.01,x,y-tw*.28-.018,-hd+.206,white);
   }
-  if(s.set||s.lounge)furniture(model,showcase?.66:hw-(s.truss?1.6:1.04),showcase?.04:-hd+(s.truss?1.63:.81),s.lounge);
+  if(s.set||s.lounge){
+   const meetingX=showcase?.66:s.layout==='island'?hw-1.30:hw-(s.large?1.56:1.04);
+   const meetingZ=showcase?.04:s.layout==='lounge'?.08:-hd+(s.large?1.35:.81);
+   furniture(model,meetingX,meetingZ,s.lounge);
+  }
   if(s.desk){
-   const x=-hw+(showcase?1.31:s.truss?1.55:.86),z=hd-(s.truss?.94:.48),L=showcase?1.74:1.18;
+   const x=-hw+(showcase?1.31:s.large?1.55:.86),z=hd-(s.large?.94:.48),L=showcase?1.74:1.18;
    softShadow(model,x,z,L*1.5,1.2);
    box(model,L-.09,.11,.44,x,.057,z,base);
    box(model,L,1,.49,x,.58,z,white);
@@ -260,7 +293,7 @@ function createStand(host, showcase=false) {
    plant(model,x-L*.32,z,.21);model.children.at(-1).position.y=1.118;
   }
   if(s.rack){
-   const x=hw-(s.truss?.92:.32),z=hd-(s.truss?1.02:.4);
+   const x=hw-(s.large?.92:.32),z=hd-(s.large?1.02:.4);
    softShadow(model,x,z,.68,.67);
    for(let i=0;i<4;i++){
     box(model,.48,.039,.36,x,.11+i*.444,z,white);
@@ -268,7 +301,7 @@ function createStand(host, showcase=false) {
    }
    for(let a of [-1,1])box(model,.029,1.53,.357,x+.23*a,.766,z,metal);
   }
-  if(s.green)plant(model,-hw+(s.truss?.96:.36),-hd+(s.truss?.94:.39),s.truss?1.25:.94);
+  if(s.green)plant(model,-hw+(s.large?.84:.36),-hd+(s.large?.94:.39),s.large?1.25:.94);
   boxBounds=new T.Box3().setFromObject(model);
   softShadow(model,0,0,w*1.58,d*1.65,-.126);
   const floor=plane(model,w+.08,d+.08,0,-.123,0,new T.ShadowMaterial({opacity:.09}));
