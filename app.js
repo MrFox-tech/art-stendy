@@ -296,9 +296,51 @@ document.querySelectorAll('[data-point]').forEach(button=>button.onclick=()=>{
 });
 const formHTML='<label>Телефон<input type="tel" required autocomplete="tel" maxlength="24" placeholder="+7 (___) ___-__-__"></label><button class="btn">Заказать звонок '+icon('arrow')+'</button><small role="status">Макет · отправка заявок отключена</small>';
 $('#final form').innerHTML=formHTML;
+// Preview only the hovered workshop. Touchscreens open the player on tap.
+const hoverVideo=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+let preview,hoverTimer;
+function stopPreview(){
+ clearTimeout(hoverTimer);
+ if(!preview)return;
+ preview.pause();preview.removeAttribute('src');preview.load();preview.remove();preview=null;
+}
+for(const card of document.querySelectorAll('#factory .movie')){
+ card.addEventListener('pointerenter',e=>{
+  if(e.pointerType!=='mouse'||!hoverVideo.matches||modal.open)return;
+  stopPreview();
+  hoverTimer=setTimeout(()=>{
+   const clip=document.createElement('video');
+   clip.muted=true;clip.playsInline=true;clip.loop=true;clip.setAttribute('aria-hidden','true');
+   clip.src='media/workshop/'+card.dataset.video+'.mp4';
+   preview=clip;
+   clip.addEventListener('playing',()=>{if(preview===clip)card.querySelector('img').after(clip)},{once:true});
+   clip.play().catch(()=>{if(preview===clip)stopPreview()});
+  },180);
+ });
+ card.addEventListener('pointerleave',stopPreview);
+}
+document.addEventListener('visibilitychange',stopPreview);
+hoverVideo.addEventListener('change',stopPreview);
 document.addEventListener('click',e=>{
- const video=e.target.closest('[data-video]')?.dataset.video;
- if(video)open(video==='print'?'Печатный цех':'Сборка стенда','<video controls playsinline muted autoplay poster="media/'+video+'.jpg" src="media/'+video+'.mp4"></video>');
+ const card=e.target.closest('[data-video]');
+ if(card){
+  const video=card.dataset.video;
+  const file=video==='build'?'media/build':'media/workshop/'+video;
+  const title=card.querySelector('strong')?.textContent||'Сборка стенда';
+  clearTimeout(hoverTimer);
+  const player=preview||document.createElement('video');
+  preview=null;
+  player.removeAttribute('aria-hidden');player.controls=true;player.muted=true;
+  player.playsInline=true;player.loop=false;player.poster=file+'.jpg';
+  if(!player.src)player.src=file+'.mp4'+(video==='build'?'?v=bea2b2d45532':'');
+  open(title,'');inside.append(player);
+  player.currentTime=0;
+  player.play().catch(()=>{});
+  if(card.dataset.caption){
+   const caption=document.createElement('p');caption.textContent=card.dataset.caption;inside.append(caption);
+  }
+  return;
+ }
  const btn=e.target.closest('[data-lead]');
  if(btn){
   let copy='Уточним дату, площадь и предложим подходящий комплект.';

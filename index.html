@@ -9,13 +9,13 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="dev-frame/frame.css?v=1f1485013250">
 <link rel="stylesheet" href="preview-header.css?v=3adda4dac7d7">
-<link rel="stylesheet" href="style.css?v=aaa1883e1f10">
+<link rel="stylesheet" href="style.css?v=5b917f16d2a6">
 <script defer src="dev-frame/frame.js?v=574396e8d2f5"></script>
 <script defer src="dev-frame/navigation.js?v=3694f8f8284c"></script>
 <script defer src="preview-header.js?v=70abd91b0cc3"></script>
 <script defer src="three.min.js?v=170c6789f432"></script>
 <script defer src="scene.js?v=51eb99557914"></script>
-<script defer src="app.js?v=3e18e308554c"></script>
+<script defer src="app.js?v=822361f63607"></script>
 </head>
 <body>
 <div id="art-preview" class="art-frame"></div>
@@ -109,8 +109,38 @@
 <section id="factory" class="block">
  <div class="over">Собственное производство</div><h2>Что делаем сами</h2>
  <div class="factory-grid">
-  <button data-video="print" class="movie"><img src="media/print.jpg" alt="" loading="lazy"><span><svg><use href="#play"/></svg>Смотреть видео</span><div><h3>Печать и оклейка</h3><p>Печатаем баннеры для стен и оформляем стойки.</p></div></button>
-  <article><img src="media/stoyki-koleso-chpu.jpg" alt="Фигурная резка фанеры" loading="lazy"><h3>Столярный цех</h3><p>Делаем подиумы, пандусы и фигурный декор.</p></article>
+  <button type="button" class="movie" data-video="factory" data-caption="Печать, раскрой, пошив и фрезеровка в наших цехах." aria-haspopup="dialog">
+   <img src="media/workshop/factory.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:20</span>
+   <strong>Как мы работаем</strong>
+  </button>
+  <button type="button" class="movie" data-video="cnc" data-caption="Вырезаем детали на станке с ЧПУ. Делаем подиумы, пандусы и фигурный декор." aria-haspopup="dialog">
+   <img src="media/workshop/cnc.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:07</span>
+   <strong>Столярный цех</strong>
+  </button>
+  <button type="button" class="movie" data-video="print" data-caption="Печатаем графику для стен и стоек, наносим защитную плёнку." aria-haspopup="dialog">
+   <img src="media/workshop/print.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:10</span>
+   <strong>Печать и ламинация</strong>
+  </button>
+  <button type="button" class="movie" data-video="film" data-caption="Вырезаем логотипы и надписи из плёнки для оформления стенда." aria-haspopup="dialog">
+   <img src="media/workshop/film.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:12</span>
+   <strong>Плоттерная резка</strong>
+  </button>
+  <button type="button" class="movie" data-video="fabric" data-caption="Переносим рисунок на полотно для текстильных стендов." aria-haspopup="dialog">
+   <img src="media/workshop/fabric.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:11</span>
+   <strong>Печать на ткани</strong>
+  </button>
+  <button type="button" class="movie" data-video="sewing" data-caption="Раскраиваем ткань и шьём текстильный декор по размерам стенда." aria-haspopup="dialog">
+   <img src="media/workshop/sewing.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:08</span>
+   <strong>Раскрой и пошив</strong>
+  </button>
+ </div>
+ <div class="factory-photos">
   <article><img src="media/stoyki-jinro.jpg" alt="Экраны в брендированной зоне" loading="lazy"><h3>Электроника</h3><p>Встраиваем экраны, настраиваем свет и интерактив.</p></article>
   <article><img src="media/svet-bukvy-ar.jpg" alt="Световые буквы" loading="lazy"><h3>Макеты и объёмные буквы</h3><p>Моделируем детали, собираем вывески с подсветкой.</p></article>
  </div>
