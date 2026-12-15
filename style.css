@@ -59,7 +59,6 @@
 #top .heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 #top .outline{padding:11px 17px;border-radius:13px;border:1px solid var(--line);font-size:15px}
 #top .outline:hover{background:var(--light)}
-#saved span{background:var(--light);color:var(--link);border-radius:50%;min-width:23px;padding:4px;font-size:13px}
 #top .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 18px}
 #top .presets button{border:1px solid var(--line);border-radius:16px;text-align:left;padding:15px 20px;position:relative}
 #top .presets span{display:block;font-size:18px;letter-spacing:-.03em;font-weight:600}
@@ -161,8 +160,6 @@
 #top .x{position:absolute;right:14px;top:14px;background:var(--light);font-size:26px}
 #top .line{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
 #top .line b{white-space:nowrap}
-#top .comparison{padding:22px 0;border-top:2px solid var(--light)}
-#top .comparison h3,#top .comparison .buttons{margin-top:13px}
 #top #toast:not(:empty){position:fixed;bottom:calc(var(--art-bottom) + 20px);left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:13px 20px;border-radius:14px;z-index:44;width:max-content;max-width:90%}
 #top .fallback{width:min(82%,345px);position:relative;max-height:88%;background:white;border:solid;border-width:9px 0 0;text-align:center;font-size:13px;overflow:hidden}
 #top .fallback>*{display:block}
@@ -343,9 +340,8 @@
  #top #layouts small{font-size:13px}
  #top #layouts svg{width:30px}
 }
-@media(min-width:1350px){
- #top #builder{position:relative}
- #top .mode-switch{position:absolute;top:7px;right:223px;margin:0;scroll-margin-top:calc(var(--art-sticky) + 32px)}
+#top #builder .mode-switch{margin:0}
+@media(min-width:1001px){
  #top .mode-switch :is(button,a){font-size:15px;padding-inline:clamp(10px,calc(5vw - 58px),14px)}
 }
 @media(max-width:1000px){
@@ -462,13 +458,12 @@
  #top .budget .total button{flex:none}
  #top #builder .presets{margin-block:10px}
  #top #builder .heading{gap:7px}
- #top #builder .mode-switch{margin-top:10px}
+ #top #builder .heading{gap:14px}
  #top .included{gap:0 6px}
  #top .budget{padding-bottom:5px}
  #top #model{margin:14px 0 4px}
  #top #extras button{font-size:13px}
  #top #extras b{max-width:45%;font-size:12px}
- #top #saved{padding:5px 10px}
 }
 @media(max-width:370px){
  #top .budget .total .btn,#top .budget .total #details{padding-inline:7px;font-size:12px}

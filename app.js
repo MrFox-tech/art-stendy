@@ -43,9 +43,6 @@ const presets=[
 ];
 function preset(i){return {brand:'',color:0,wall:0,...presets[i][1]}}
 let state=preset(1),selected=1,plan=false,model;
-const savedKey='art-stendy-preview-v1';
-let saved=[];
-try{saved=JSON.parse(localStorage.getItem(savedKey)||'[]')}catch{}
 function size(s){return dimensions(s).join(' × ')+' м'}
 function quote(s){
  const [w,d]=dimensions(s),length=s.shape===3?0:w+d*s.shape;
@@ -297,26 +294,6 @@ $('#print').onclick=()=>{
  $('#paper').innerHTML='<h2>Арт Актив · Аренда стенда</h2>'+(model?'<img src="'+host.querySelector('canvas').toDataURL()+'">':'')+summary(state)+'<p>+7 (495) 032-67-50</p>';
  const image=$('#paper img');if(image)image.decode().then(()=>window.print());else window.print();
 };
-function count(){ $('#saved span').textContent=saved.length }
-function persist(){
- count();
- try{localStorage.setItem(savedKey,JSON.stringify(saved));return true}
- catch{toast('Браузер разрешает сохранить только до закрытия страницы.');return false}
-}
-$('#store').onclick=()=>{
- if(saved.some(s=>shareUrl(s)===shareUrl(state)))return toast('Этот вариант уже сохранён');
- saved.push({...state});if(persist())toast('Сохранено в «Мои варианты» на этом устройстве');
-};
-function compare(){
- const min=Math.min(...saved.map(s=>quote(s).total));
- open('Мои варианты',saved.length?'<p>Сравните комплекты. Варианты сохранены в этом браузере.</p>'+saved.map((s,i)=>'<div class="comparison"><small>№ '+(i+1)+(saved.length>1&&quote(s).total>min?' · на '+money(quote(s).total-min)+' дороже самого доступного':'')+'</small>'+summary(s)+'<div class="buttons"><button class="btn" data-load="'+i+'">Открыть в 3D</button><button class="link" data-delete="'+i+'">Удалить</button></div></div>').join(''):'<p>Выберите комплектацию и нажмите «Сохранить вариант». Здесь можно будет сравнить цены и вернуться к сборке.</p>');
-}
-$('#saved').onclick=compare;
-inside.onclick=e=>{
- const d=e.target.dataset;
- if(d.load!==undefined){changeMode(isLarge(saved[d.load]));state={...saved[d.load]};if(state.truss&&!state.layout)state.large=true;selected=-1;setPlan(false);refresh();displayMode(isLarge(state));modal.close();$('#builder').scrollIntoView()}
- if(d.delete!==undefined){saved.splice(Number(d.delete),1);persist();compare()}
-};
 const stock=[
  [11,'Стулья','arenda-stulev'],[35,'Столы','arenda-stolov'],[18,'Кресла','arenda-kresel'],[25,'Диваны','arenda-divanov'],[31,'Барные стулья','stul-barnyj-mira-belyj'],[38,'Стойки','stojka-resepshen-visit']
 ];
@@ -519,6 +496,6 @@ $('#top').addEventListener('submit',e=>{
  e.target.querySelector('small').textContent=valid?'Номер проверен. В макете заявка не отправлена.':'Проверьте номер. Введите 10 цифр или 11 с кодом 7 или 8.';
  input.setAttribute('aria-invalid',!valid);if(valid)input.value='';else input.focus();
 });
-count();refresh();followMode();
+refresh();followMode();
 window.addEventListener('hashchange',restoreShare);restoreShare();
 })();

@@ -9,13 +9,13 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="dev-frame/frame.css?v=1f1485013250">
 <link rel="stylesheet" href="preview-header.css?v=0457dd8cfa8f">
-<link rel="stylesheet" href="style.css?v=fbe5d92a1e30">
+<link rel="stylesheet" href="style.css?v=446eccc944f4">
 <script defer src="dev-frame/frame.js?v=574396e8d2f5"></script>
 <script defer src="dev-frame/navigation.js?v=3694f8f8284c"></script>
 <script defer src="preview-header.js?v=5fd6de11d6c5"></script>
 <script defer src="three.min.js?v=170c6789f432"></script>
 <script defer src="scene.js?v=51eb99557914"></script>
-<script defer src="app.js?v=b65c6a088851"></script>
+<script defer src="app.js?v=550015bf7de8"></script>
 </head>
 <body>
 <div id="art-preview" class="art-frame"></div>
@@ -32,7 +32,6 @@
 <symbol id="gift" viewBox="0 0 24 24"><path d="M2 8h20v4H2ZM4 12v9h16v-9M12 8v13M12 8C3 8 4 2 7 2q3 0 5 6c9 0 8-6 5-6q-3 0-5 6Z"/></symbol>
 <symbol id="shareIcon" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M7 11H3v10h18V11h-4"/></symbol>
 <symbol id="estimateIcon" viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22zM9 7h6M9 11h6M9 15h3"/></symbol>
-<symbol id="save" viewBox="0 0 24 24"><path d="M5 3h14v19l-7-5-7 5Z"/></symbol>
 <symbol id="rotate" viewBox="0 0 24 24"><path d="M10 5C-3 6-1 18 12 18s13-12 3-13M7 15l4 3-4 4"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
 </defs></svg>
@@ -58,11 +57,11 @@
 </section>
 <section class="block" id="builder">
  <div class="heading"><div><div class="over">Аренда от собственника · демо-цены</div><h2>Конструктор стенда</h2></div>
- <button class="outline" id="saved"><svg><use href="#save"/></svg>Мои варианты <span>0</span></button></div>
  <div id="truss" class="mode-switch" aria-label="Вариант застройки">
   <button id="standardMode" aria-pressed="true"><svg><use href="#cube"/></svg>Готовые решения</button>
   <button id="largeMode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 21V4h20v17h-3V8H5v13ZM2 4l5 4 5-4 5 4 5-4M2 12l3 4-3 4m20-8-3 4 3 4"/></svg>Крупные стенды</button>
   <a id="projectMode" href="#project"><svg viewBox="0 0 24 24"><path d="M3 20V4h10M4 20h17v-9M9 15l4-1L22 5l-3-3-9 9-1 4Zm8-11 3 3"/></svg>Индивидуальный проект</a>
+ </div>
  </div>
  <div id="layouts" class="presets" aria-label="Планировка крупного стенда" hidden></div>
  <div id="presets" class="presets" aria-label="Готовые варианты"></div>
@@ -81,7 +80,7 @@
     </div>
     <div class="included"><button id="setHint" class="link"></button><small>Доставка и монтаж отдельно</small></div>
    </div>
-   <div class="tools"><button id="share" class="link"><svg><use href="#shareIcon"/></svg>Поделиться</button><button class="link" id="store"><svg><use href="#save"/></svg>Сохранить</button><button class="link" id="print">Печать</button></div>
+   <div class="tools"><button id="share" class="link"><svg><use href="#shareIcon"/></svg>Поделиться</button><button class="link" id="print">Печать</button></div>
   </div>
   <div class="controls">
    <div class="step"><h3>Размер площадки <small>в метрах</small></h3><div id="sizes" class="selects"></div></div>
