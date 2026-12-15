@@ -205,7 +205,13 @@ function refresh(){
  $('#economy').textContent=state.wall?'С баннером дешевле на '+money((materials[state.wall][2]-materials[0][2])*q.length):'Экономия '+money((materials[1][2]-materials[0][2])*q.length)+' по сравнению с Octanorm';
  $('#brand').value=state.brand;
  document.querySelectorAll('[data-option]').forEach(b=>b.setAttribute('aria-pressed',!!state[b.dataset.option]));
- $('#getset').innerHTML=(state.set?'Посмотреть в стенде':'Добавить в стенд')+icon('arrow');
+ const offer=state.lounge?'Заменить кресла на стулья за 0 ₽':'Добавить стол и два стула за 0 ₽';
+ $('#getset').innerHTML=(state.set?'Посмотреть в стенде':state.lounge?'Заменить кресла на стулья':'Добавить в стенд')+icon('arrow');
+ $('#setHint').innerHTML=icon('gift')+(state.set?'Стол и два стула включены · 0 ₽':offer);
+ $('#setHint').disabled=!!state.set;
+ $('#setHint').parentElement.classList.toggle('chosen',!!state.set);
+ $('[data-option="lounge"] b').textContent=state.set?'Вместо стульев · +3 900 ₽':'+3 900 ₽';
+ $('[data-option="set"] b').textContent=state.lounge?'Вместо кресел · 0 ₽':'0 ₽ со стендом';
  draw();
 }
 let typing;
@@ -225,7 +231,67 @@ host.onpointerdown=e=>{if(!plan){last=e.clientX;host.setPointerCapture(e.pointer
 host.onpointermove=e=>{if(last===null||plan)return;model.rotate((last-e.clientX)*.009);last=e.clientX};
 host.onlostpointercapture=host.onpointercancel=host.onpointerup=()=>last=null;
 host.onkeydown=e=>{if(!plan&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();model.rotate(e.key==='ArrowRight'?.2:-.2)}};
-$('#details').onclick=()=>open('Расчёт аренды',summary(state));
+// The fragment travels with the link, but is never sent as part of the HTTP request.
+const sharedOptions=['set','lounge','desk','tv','rack','green'];
+function shareUrl(s){
+ const bits=sharedOptions.map(key=>s[key]?'1':'0').join('');
+ const mode=s.layout||(isLarge(s)?'large':'basic');
+ const config=[1,mode,s.size,s.shape,s.wall,s.color,s.truss||'none',bits].join('.');
+ const url=new URL(location.href);
+ url.search='';url.hash='stand='+config+'&brand='+encodeURIComponent(s.brand||'');
+ return url.href;
+}
+function readShare(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ const data=params.get('stand')||'',brand=params.get('brand')||'';
+ const match=/^1\.(basic|large|island|corner|linear|lounge)\.([0-3])\.([0-3])\.([0-2])\.([0-4])\.(none|portal|perimeter|ring)\.([01]{6})$/.exec(data);
+ if(!match||brand.length>24||/[\u0000-\u001f]/.test(brand))return;
+ const [,mode,size,shape,wall,color,rig,bits]=match;
+ if(bits.startsWith('11')||(mode==='basic'&&(shape==='3'||rig!=='none')))return;
+ const choice={brand,size:+size,shape:+shape,wall:+wall,color:+color};
+ if(mode==='large')choice.large=true;
+ if(layouts[mode]){
+  if(choice.shape!==layouts[mode][2])return;
+  choice.layout=mode;
+ }
+ if(rig!=='none')choice.truss=rig;
+ sharedOptions.forEach((key,i)=>{if(bits[i]==='1')choice[key]=true});
+ return choice;
+}
+function restoreShare(){
+ if(!location.hash.startsWith('#stand='))return;
+ const next=readShare();
+ if(!next){toast('Ссылка на стенд неполная. Выберите вариант в конструкторе.');return}
+ changeMode(isLarge(next));state=next;
+ selected=isLarge(state)?-1:presets.findIndex((_,i)=>shareUrl({...preset(i),brand:state.brand,color:state.color})===shareUrl(state));
+ setPlan(false);refresh();
+ const source=location.hash;
+ document.fonts.ready.then(()=>requestAnimationFrame(()=>{
+  if(location.hash===source)$('#builder').scrollIntoView({behavior:'instant'});
+ }));
+}
+function shareStand(){
+ open('Поделиться сборкой','<p>По ссылке откроется ваш стенд в 3D с выбранным оформлением, мебелью и сметой. Название на стенде будет видно получателю.</p><input id="shareUrl" aria-label="Ссылка на стенд" readonly><div class="buttons share-actions"><button class="btn" id="copyLink">Скопировать ссылку</button><button class="link" id="toEstimate">Моя смета</button></div><p role="status" id="copyStatus"></p>');
+ const field=$('#shareUrl'),message=$('#copyStatus');
+ field.value=shareUrl(state);field.onclick=()=>field.select();
+ $('#toEstimate').onclick=()=>$('#details').click();
+ $('#copyLink').onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(field.value);
+   message.textContent='Ссылка скопирована';
+  }catch{
+   field.focus();field.select();
+   message.textContent='Скопируйте выделенную ссылку.';
+  }
+ };
+}
+$('#share').onclick=shareStand;
+$('#details').onclick=()=>{
+ open('Моя смета',summary(state)+'<div class="buttons estimate-actions"><button class="btn" id="askQuote">Уточнить цену</button><button class="link" id="shareEstimate">'+icon('shareIcon')+'Поделиться</button><button class="link" id="printEstimate">Печать</button></div>');
+ $('#shareEstimate').onclick=shareStand;
+ $('#printEstimate').onclick=()=>{modal.close();$('#print').click()};
+ $('#askQuote').onclick=()=>$('.visual [data-lead]').click();
+};
 $('#print').onclick=()=>{
  clearTimeout(typing);draw();
  $('#paper').innerHTML='<h2>Арт Актив · Аренда стенда</h2>'+(model?'<img src="'+host.querySelector('canvas').toDataURL()+'">':'')+summary(state)+'<p>+7 (495) 032-67-50</p>';
@@ -238,7 +304,7 @@ function persist(){
  catch{toast('Браузер разрешает сохранить только до закрытия страницы.');return false}
 }
 $('#store').onclick=()=>{
- if(saved.some(s=>JSON.stringify(s)===JSON.stringify(state)))return toast('Этот вариант уже сохранён');
+ if(saved.some(s=>shareUrl(s)===shareUrl(state)))return toast('Этот вариант уже сохранён');
  saved.push({...state});if(persist())toast('Сохранено в «Мои варианты» на этом устройстве');
 };
 function compare(){
@@ -255,7 +321,26 @@ const stock=[
  [11,'Стулья','arenda-stulev'],[35,'Столы','arenda-stolov'],[18,'Кресла','arenda-kresel'],[25,'Диваны','arenda-divanov'],[31,'Барные стулья','stul-barnyj-mira-belyj'],[38,'Стойки','stojka-resepshen-visit']
 ];
 $('#stock').innerHTML=stock.map(([id,name,url])=>'<a href="https://www.art-active24.ru/'+url+'/" target="_blank" rel="noopener"><img src="media/m'+id+'.jpg" loading="lazy" alt="">'+name+' ↗</a>').join('');
-$('#getset').onclick=()=>{state.set=true;state.lounge=false;selected=-1;refresh();$('#builder').scrollIntoView()};
+$('#setHint').onclick=()=>{state.set=true;state.lounge=false;selected=-1;refresh()};
+$('#getset').onclick=()=>{if(!state.set)$('#setHint').click();$('#builder').scrollIntoView()};
+$('#warehouseTabs').onclick=event=>{
+ const tab=event.target.closest('button');
+ if(!tab)return;
+ const key=tab.dataset.photo;
+ $('#warehousePhoto').src='media/showcase/'+key+'.jpg';
+ $('#warehousePhoto').alt={hall:'Стеллажи и конструкции на складе Арт Актив',chairs:'Стулья из парка аренды',trusses:'Круговые фермы на складе'}[key];
+ for(const choice of $('#warehouseTabs').children)choice.setAttribute('aria-pressed',choice===tab);
+};
+for(const card of document.querySelectorAll('[data-case]')){
+ const toggle=card.querySelector('button'),image=card.querySelector('img'),description=image.alt;
+ toggle.onclick=()=>{
+  const plan=toggle.getAttribute('aria-pressed')!=='true';
+  image.src='media/showcase/'+card.dataset.case+(plan?'.svg':'.jpg');
+  image.alt=plan?'Схема по фотографии. '+description:description;
+  toggle.setAttribute('aria-pressed',plan);
+  toggle.textContent=plan?'Показать фото':'Показать схему';
+ };
+}
 const ideas=[
  ['Остров','Открыт со всех сторон','Расположим демонстрацию в центре, а переговоры и хранение уберём из потока гостей.','mkn-1','Визуализация'],
  ['Два этажа','Переговоры над экспозицией','Оставим первый этаж для демонстрации продукта. Возможность второго этажа проверим по требованиям площадки.','cnc-1','Визуализация'],
@@ -263,6 +348,12 @@ const ideas=[
  ['Павильон','Уличная бренд-зона','Предусмотрим навес, стойку и место для показа техники. На каркас натянем полотно с вашей графикой.','tecno','Фото из архива · TECNO'],
  ['Лаунж','Встречи в зоне бренда','Соберём зону общения со столиками, креслами и объёмным световым логотипом.','r-websoft-1','Пример оформления · Websoft']
 ];
+const stackedExample=matchMedia('(max-width:950px)');
+const exampleFigure=$('#project figure');
+function positionExample(){
+ (stackedExample.matches?$('#mobileExample'):$('#project')).append(exampleFigure);
+}
+stackedExample.addEventListener('change',positionExample);positionExample();
 let idea=0;
 function showIdea(i){
  idea=(i+ideas.length)%ideas.length;
@@ -358,4 +449,5 @@ $('#top').addEventListener('submit',e=>{
  input.setAttribute('aria-invalid',!valid);if(valid)input.value='';else input.focus();
 });
 count();refresh();followMode();
+window.addEventListener('hashchange',restoreShare);restoreShare();
 })();

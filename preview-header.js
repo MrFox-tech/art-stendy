@@ -60,7 +60,13 @@
  [top,bottom].forEach(el=>observer.observe(el));
  measure();
 
- for(const a of frame.querySelectorAll('[data-meals-cart]')){a.querySelector('.cart-count')?.setAttribute('hidden','');a.href='#builder';a.title='Расчёт аренды';a.setAttribute('aria-label',a.title)}
+ for(const a of frame.querySelectorAll('[data-meals-cart]')){
+  a.removeAttribute('href');a.setAttribute('role','button');a.tabIndex=0;
+  a.title='Моя смета';a.setAttribute('aria-label',a.title);
+  a.innerHTML='<svg fill="none" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#estimateIcon"/></svg>'+(a.closest('.bot-bar')?'<span>Моя смета</span>':'');
+  a.onclick=()=>{closeMenus();document.getElementById('details').click()};
+  a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();a.click()}};
+ }
  const menu=get('.drawer-menu'),menuButton=get('.header__btn'),mobile=get('.drawer-mobile__tabs-wrapper');
  const sectors=new Map([['Выставочные стенды','#top'],['Конструктор стенда','#builder'],['Застройка по проекту','#project'],['Собственное производство','#factory']]);
  function addLinks(el){

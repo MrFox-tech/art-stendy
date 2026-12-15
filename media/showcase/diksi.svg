@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" role="img" aria-label="Схема промостенда по фотографии">
+ <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#ded9ed"/></pattern></defs>
+ <rect width="800" height="460" fill="#f3f1fa"/><rect width="800" height="460" fill="url(#grid)"/>
+ <g stroke="#423572" stroke-width="2.4" stroke-linejoin="round" fill="white">
+ <path d="M70 340 177 245H730L632 340Z" fill="#d9e8d9"/>
+ <path d="M177 245V125H730V245Z" fill="#7355be"/>
+ <path d="M182 194Q235 153 300 181T436 180T566 180T725 173M181 205Q235 164 300 192T436 191T566 191T725 184" stroke="#ffda50" stroke-width="6" fill="none"/>
+ <path d="M74 165 174 88 279 165 382 88 483 165 583 88 688 165 730 125 625 48 525 125 424 48 321 125 216 48 116 125Z" fill="#fdfcff"/>
+ <path d="M174 88 216 48 321 125 279 165ZM382 88 424 48 525 125 483 165ZM583 88 625 48 730 125 688 165Z" fill="#d6d1ed"/>
+ <path d="M74 165H688M74 165V339M279 165V339M483 165V339M688 165V287M177 165V244M730 126V246" fill="none" stroke-width="6"/>
+ <path d="M155 238h83v53h-83zM155 238l19-15h83l-19 15ZM238 238l19-15v53l-19 15ZM517 241l20-15h98l-20 15ZM615 241l20-15v61l-20 16Z" fill="#eee9fd"/>
+ <path d="M517 241h98v62h-98z" fill="#6944b0"/>
+ <path d="M529 253h37v37h-37zM534 258h9v9h-9zM551 260h10v9h-10zM534 275h10v10h-10zM551 275h5v5h5v6" stroke-width="3"/>
+ <path d="M545 196h99M545 216h99" stroke="#ffcc47" stroke-width="4"/>
+ <path d="M405 282l-38-33-20 33h58l-22-47m-25 12h26" fill="none"/>
+ <circle cx="347" cy="282" r="20" fill="none"/><circle cx="405" cy="282" r="20" fill="none"/>
+ <g font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#302655" stroke="none" text-anchor="middle">
+  <text x="400" y="30">Навес</text><text x="195" y="410">Стойка</text><text x="386" y="410">Декор</text><text x="564" y="410">Выдача кофе</text>
+ </g><path d="M195 291v90m190-92v92m179-78v78" fill="none" stroke-dasharray="6 5"/>
+ </g>
+</svg>
