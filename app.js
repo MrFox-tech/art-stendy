@@ -33,6 +33,14 @@ const materials=[
  ['Octanorm','Панели в алюминиевом профиле',3200],
  ['ДСП','Жёсткие стены с отделкой',5500]
 ];
+const signs=['Печать','Объёмный','С подсветкой'];
+const finishes=[['Баннер'],['Графика','Белые панели','Плёнка'],['Графика','Покраска','ЛДСП']];
+function requests(s){
+ const items=[];
+ if(s.finish&&s.shape!==3)items.push(finishes[s.wall][s.finish]);
+ if(s.sign)items.push(s.sign===1?'Объёмный логотип':'Логотип с подсветкой');
+ return items;
+}
 const colors=[['Фиолетовый','#5233b5','#9970f7'],['Синий','#12408c','#3894f2'],['Зелёный','#064c4c','#0da78d'],['Красный','#a40c3e','#fb5348'],['Графит','#202433','#676b83']];
 const options={set:['Стол и два стула',0],lounge:['Стол и два кресла',3900],desk:['Стойка ресепшен',3400],tv:['Экран 43″ на опоре',7900],rack:['Стеллаж для образцов',2400],green:['Растение в кашпо',1300]};
 const presets=[
@@ -51,7 +59,7 @@ function quote(s){
   ...(s.layout==='lounge'?[['Двухместный диван',3600]]:[]),
   ...(s.truss?[['Аренда ферм · '+trusses[s.truss][0],trussCost(s.truss,w,d)]]:[]),
   ...(length?[['Аренда стен · '+materials[s.wall][0]+' · '+length+' пог. м',length*materials[s.wall][2]],
-   ['Печать графики · '+length*2.5+' м²',length*2.5*640]]:[]),
+   ...(s.finish?[]:[['Печать графики · '+length*2.5+' м²',length*2.5*640]])]:[]),
   ['Покрытие пола · '+w*d+' м²',w*d*650],
   ...Object.keys(options).filter(k=>s[k]).map(k=>options[k])
  ];
@@ -61,9 +69,10 @@ function summary(s){
  const q=quote(s);
  return '<h3>'+safe(s.brand||'Стенд')+' · '+size(s)+' · '+layoutName(s)+'</h3><p>'+colors[s.color][0]+' цвет</p>'+
  q.rows.map(([label,price])=>'<div class="line"><span>'+label+'</span><b>'+money(price)+'</b></div>').join('')+
- '<div class="line"><b>За мероприятие</b><b>'+money(q.total)+'</b></div>'+
+ requests(s).map(label=>'<div class="line"><span>'+label+'</span><b>По запросу</b></div>').join('')+
+ '<div class="line"><b>'+(requests(s).length?'Без опций по запросу':'За мероприятие')+'</b><b>'+money(q.total)+'</b></div>'+
  '<p class="saving">'+(s.set?'Стол и два стула входят без доплаты. ':'')+
- (!q.length?'Открытая планировка':s.wall===0?'Баннер дешевле Octanorm на '+money(q.length*(materials[1][2]-materials[0][2])):'С баннером дешевле на '+money(q.length*(materials[s.wall][2]-materials[0][2])))+'.</p><small>Демо-расчёт. Доставка, монтаж, демонтаж и услуги площадки отдельно. Бесплатный набор мебели приведён для примера.</small>';
+ (s.finish?'Отделку уточним после согласования макета':!q.length?'Открытая планировка':s.wall===0?'Баннер дешевле Octanorm на '+money(q.length*(materials[1][2]-materials[0][2])):'С баннером дешевле на '+money(q.length*(materials[s.wall][2]-materials[0][2])))+'.</p><small>Демо-расчёт. Доставка, монтаж, демонтаж и услуги площадки отдельно. Бесплатный набор мебели приведён для примера.</small>';
 }
 const modal=$('#modal'),inside=$('#inside');
 function open(title,html){
@@ -81,9 +90,10 @@ function choice(id,list,key,html){
  const el=$(id);
  list.forEach((v,i)=>{
   const b=document.createElement('button');b.innerHTML=html(v,i);
-  b.onclick=()=>{state[key]=i;selected=-1;refresh()};el.append(b);
+  b.onclick=()=>{if(key==='wall'&&state.wall!==i)state.finish=0;state[key]=i;selected=-1;refresh()};el.append(b);
  });
 }
+choice('#signs',signs,'sign',v=>v);
 choice('#sizes',sizes,'size',d=>d.join(' × '));
 choice('#shapes',shapes,'shape',(v,i)=>'<svg viewBox="0 0 30 24"><path stroke-dasharray="2 3" stroke-width="1" d="M3 21V3H27V21H3Z"/><path stroke-width="3.5" d="'+['M3 3H27','M3 21V3H27','M3 21V3H27V21','M12 12h6'][i]+'"/></svg>'+v);
 choice('#colors',colors,'color',([name,c])=>'<span style="background:'+c+'"><span class="sr">'+name+'</span></span>');
@@ -110,7 +120,7 @@ function largePreset(layout,source){
 }
 function chooseLayout(layout,fromExample=false){
  const next=largePreset(layout,state);
- if(!fromExample)Object.assign(next,{size:state.size,wall:state.wall,truss:state.truss});
+ if(!fromExample)Object.assign(next,{size:state.size,wall:state.wall,truss:state.truss,sign:state.sign,finish:layout==='island'?0:state.finish});
  state=next;selected=-1;setPlan(false);refresh();
 }
 for(const [key,[label,info,,drawing]] of Object.entries(layouts)){
@@ -145,12 +155,34 @@ function displayMode(large){
  history.replaceState(null,'',target);
  window.dispatchEvent(new Event('hashchange'));
 }
-$('#projectMode').onclick=event=>{
- event.preventDefault();
- if(location.hash!=='#project')history.pushState(null,'','#project');
+let anchorFrame;
+function cancelJump(){cancelAnimationFrame(anchorFrame)}
+for(const event of ['wheel','touchstart','pointerdown','keydown','popstate'])window.addEventListener(event,cancelJump,{passive:true});
+function jumpTo(section){
+ cancelJump();
+ const hash='#'+section.id;
+ if(location.hash!==hash)history.pushState(null,'',hash);
  window.dispatchEvent(new Event('hashchange'));
- $('#project').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-};
+ section.setAttribute('tabindex','-1');
+ section.focus({preventScroll:true});
+ const start=scrollY,begin=performance.now();
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const duration=Math.min(620,300+Math.abs(section.getBoundingClientRect().top)*.085);
+ function step(now){
+  const progress=reduce?1:Math.min(1,Math.max(0,(now-begin)/duration));
+  const destination=scrollY+section.getBoundingClientRect().top-parseFloat(getComputedStyle(section).scrollMarginTop);
+  window.scrollTo({top:start+(destination-start)*(1-(1-progress)**3),behavior:'instant'});
+  if(progress<1)anchorFrame=requestAnimationFrame(step);
+ }
+ step(begin);
+}
+for(const link of document.querySelectorAll('.hero .buttons a[href^="#"],#projectMode')){
+ link.onclick=event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  jumpTo($(link.hash));
+ };
+}
 $('#largeMode').onclick=()=>displayMode(true);
 $('#standardMode').onclick=()=>displayMode(false);
 function followMode(){
@@ -162,11 +194,90 @@ document.addEventListener('click',event=>{
  const a=event.target.closest('a[href="#truss"],a[href="#builder"]');
  if(a)changeMode(a.hash==='#truss');
 });
+// The logo is local to this tab. Only a reduced raster reaches the scene.
+let logo=null,logoRevision=0;
+const picker=$('#logoFile'),logoStatus=$('#logoStatus'),logoHelp=logoStatus.textContent;
+function imageSize(view,png){
+ if(png){
+  if(view.getUint32(0)!==0x89504e47||view.getUint32(4)!==0x0d0a1a0a||
+     view.getUint32(8)!==13||view.getUint32(12)!==0x49484452)return;
+  for(let i=33;i+12<=view.byteLength;i+=view.getUint32(i)+12){
+   const type=view.getUint32(i+4);
+   if(type===0x6163544c)return; // animated PNG
+   if(type===0x49444154)return [view.getUint32(16),view.getUint32(20)];
+  }
+ }else{
+  if(view.getUint16(0)!==0xffd8)return;
+  let i=2;
+  while(i+9<view.byteLength&&view.getUint8(i++)===255){
+   while(view.getUint8(i)===255)i++;
+   const tag=view.getUint8(i++),len=view.getUint16(i);
+   if(len<2||i+len>view.byteLength||tag===0xda||tag===0xd9)return;
+   if([0xc0,0xc1,0xc2].includes(tag)&&len>=8)return [view.getUint16(i+5),view.getUint16(i+3)];
+   i+=len;
+  }
+ }
+}
+async function readLogo(file){
+ const png=/\.png$/i.test(file.name);
+ if(!file.size||file.size>5*1024*1024)throw Error('Выберите непустой файл до 5 МБ.');
+ if(!(png||/\.jpe?g$/i.test(file.name))||file.type!==(png?'image/png':'image/jpeg'))throw Error('Выберите PNG или JPEG.');
+ const [w,h]=imageSize(new DataView(await file.arrayBuffer()),png)||[];
+ if(!w||!h)throw Error('Нужен обычный PNG или JPEG без анимации.');
+ if(w>4096||h>4096||w*h>12000000)throw Error('До 4096 пикселей по стороне и до 12 мегапикселей.');
+ const bitmap=await createImageBitmap(file);
+ try{
+  if(bitmap.width*bitmap.height!==w*h)throw Error('Размер изображения не совпадает с заголовком.');
+  const scale=Math.min(1,1024/Math.max(w,h)),canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  return canvas;
+ }finally{bitmap.close()}
+}
+function useLogo(image){
+ logo=image;
+ $('#paper').replaceChildren();
+ const canvas=$('#logoPreview'),ctx=canvas.getContext('2d');
+ ctx?.clearRect(0,0,canvas.width,canvas.height);
+ if(image){
+  const k=Math.min(110/image.width,62/image.height);
+  ctx.drawImage(image,(120-image.width*k)/2,(72-image.height*k)/2,image.width*k,image.height*k);
+ }
+ canvas.hidden=$('#removeLogo').hidden=!image;
+ $('#pickLogo span').textContent=image?'Заменить логотип':'Загрузить логотип';
+ logoStatus.classList.remove('error');
+ logoStatus.textContent=image?'Логотип виден в макете и на печати. В ссылку он не попадёт.':logoHelp;
+ draw();
+}
+$('#pickLogo').onclick=()=>picker.click();
+$('#removeLogo').onclick=()=>{logoRevision++;useLogo(null);$('#pickLogo').focus()};
+picker.onchange=async()=>{
+ const file=picker.files[0];picker.value='';
+ if(!file)return;
+ const revision=++logoRevision;
+ logoStatus.textContent='Проверяем изображение…';
+ try{
+  const image=await readLogo(file);
+  if(revision===logoRevision)useLogo(image);
+ }catch(error){
+  if(revision!==logoRevision)return;
+  logoStatus.classList.add('error');
+  logoStatus.textContent=(error.constructor===Error?error.message:'Не удалось прочитать изображение. Выберите другой PNG или JPEG.')+(logo?' Сохранён предыдущий логотип.':'');
+ }
+};
 function draw(){
- if(model)model.build({...state,large:isLarge(state),dims:dimensions(state),palette:colors[state.color].slice(1)});
+ if(model)model.build({...state,logo,large:isLarge(state),dims:dimensions(state),palette:colors[state.color].slice(1)});
  else {
   const [w,d]=dimensions(state),wall=state.shape===3?0:state.shape;
-  $('#model').innerHTML='<div class="fallback" style="aspect-ratio:'+w+'/'+d+';color:'+colors[state.color][1]+';border-left-width:'+(wall?8:0)+'px;border-right-width:'+(wall===2?8:0)+'px"><strong>'+safe(state.brand||'Ваш бренд')+' · '+(isLarge(state)?layoutName(state)+' · '+trusses[state.truss||'none'][0]:materials[state.wall][0])+'</strong>'+(state.tv?'<em>Экран</em>':'')+(state.lounge?'<span>■ ◯ ■</span>':state.set?'<span>● ◯ ●</span>':'')+(state.green?'<i>♣</i>':'')+(state.desk?'<b>Ресепшен</b>':'')+(state.rack?'<u>Стеллаж</u>':'')+'</div>';
+  $('#model').innerHTML='<div class="fallback" style="aspect-ratio:'+w+'/'+d+';color:'+colors[state.color][1]+';border-left-width:'+(wall?8:0)+'px;border-right-width:'+(wall===2?8:0)+'px"><strong>'+safe(state.brand||'Ваш бренд')+(requests(state).length?'<br>'+requests(state).join(' · '):'')+' · '+(isLarge(state)?layoutName(state)+' · '+trusses[state.truss||'none'][0]:materials[state.wall][0])+'</strong>'+(state.tv?'<em>Экран</em>':'')+(state.lounge?'<span>■ ◯ ■</span>':state.set?'<span>● ◯ ●</span>':'')+(state.green?'<i>♣</i>':'')+(state.desk?'<b>Ресепшен</b>':'')+(state.rack?'<u>Стеллаж</u>':'')+'</div>';
+  if(logo){
+   const copy=document.createElement('canvas');
+   copy.width=logo.width;copy.height=logo.height;
+   copy.getContext('2d').drawImage(logo,0,0);
+   $('#model .fallback strong').hidden=true;
+   $('#model .fallback').append(copy);
+  }
  }
 }
 function refresh(){
@@ -181,6 +292,19 @@ function refresh(){
  $('#largeMode').setAttribute('aria-pressed',large);
  $('#shapes').lastElementChild.hidden=!large;
  $('#materialStep').hidden=state.shape===3;
+ if(state.shape===3){state.finish=0;if(!state.layout)state.sign=0}
+ $('#signStep').hidden=state.shape===3&&!state.layout;
+ $('#signNote').textContent=state.sign?'Изготовление и крепление рассчитаем отдельно.':state.finish?'Стоимость печати логотипа уточним вместе с отделкой.':'Название входит в макет печати.';
+ $('#finishStep').hidden=!state.wall;
+ const panel=$('#finishes');
+ if(panel.dataset.material!==String(state.wall)){
+  panel.dataset.material=state.wall;panel.replaceChildren();
+  choice('#finishes',finishes[state.wall],'finish',v=>v);
+ }
+ const extra=requests(state);
+ $('#quoteNote').hidden=!extra.length;
+ $('#quoteNote').textContent=extra.length?'По запросу сверх суммы — '+extra.map(x=>x==='ЛДСП'?x:x.toLowerCase()).join(' и ')+'.':'';
+
  [...$('#sizes').children].forEach((b,i)=>b.textContent=(large?largeSizes:sizes)[i].join(' × '));
  if(large){
   const type=state.truss||'none';
@@ -192,14 +316,14 @@ function refresh(){
  }
 
  $('#total').textContent=money(q.total);$('#area').textContent=size(state)+' · '+w*d+' м²';
- for(const [id,index] of Object.entries({presets:selected,sizes:state.size,shapes:state.shape,walls:state.wall,colors:state.color})){
+ for(const [id,index] of Object.entries({presets:selected,sizes:state.size,shapes:state.shape,walls:state.wall,colors:state.color,signs:state.sign||0,finishes:state.finish||0})){
   [...$('#'+id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
  }
  [...$('#walls').children].forEach((b,i)=>{
   const diff=(materials[i][2]-materials[0][2])*q.length;
-  b.querySelector('b').textContent=i?'+'+money(diff):'Выгоднее';
+  b.querySelector('b').textContent=state.finish?(i===state.wall?'Выбрано':''):(i?'+'+money(diff):'Базовый');
  });
- $('#economy').textContent=state.wall?'С баннером дешевле на '+money((materials[state.wall][2]-materials[0][2])*q.length):'Экономия '+money((materials[1][2]-materials[0][2])*q.length)+' по сравнению с Octanorm';
+ $('#economy').textContent=state.finish?'Печать графики исключена из суммы. Отделка рассчитывается отдельно.':state.wall?'С баннером дешевле на '+money((materials[state.wall][2]-materials[0][2])*q.length):'Экономия '+money((materials[1][2]-materials[0][2])*q.length)+' по сравнению с Octanorm';
  $('#brand').value=state.brand;
  document.querySelectorAll('[data-option]').forEach(b=>b.setAttribute('aria-pressed',!!state[b.dataset.option]));
  const offer=state.lounge?'Заменить кресла на стулья за 0 ₽':'Добавить стол и два стула за 0 ₽';
@@ -235,7 +359,7 @@ function shareUrl(s){
  const mode=s.layout||(isLarge(s)?'large':'basic');
  const config=[1,mode,s.size,s.shape,s.wall,s.color,s.truss||'none',bits].join('.');
  const url=new URL(location.href);
- url.search='';url.hash='stand='+config+'&brand='+encodeURIComponent(s.brand||'');
+ url.search='';url.hash='stand='+config+(s.sign?'&sign='+s.sign:'')+(s.finish?'&finish='+s.finish:'')+'&brand='+encodeURIComponent(s.brand||'');
  return url.href;
 }
 function readShare(){
@@ -246,6 +370,9 @@ function readShare(){
  const [,mode,size,shape,wall,color,rig,bits]=match;
  if(bits.startsWith('11')||(mode==='basic'&&(shape==='3'||rig!=='none')))return;
  const choice={brand,size:+size,shape:+shape,wall:+wall,color:+color};
+ const sign=params.get('sign')||'0',finish=params.get('finish')||'0';
+ if(!/^[012]$/.test(sign)||!/^[012]$/.test(finish)||(+finish&&(!+wall||shape==='3'))||(+sign&&shape==='3'&&mode!=='island'))return;
+ choice.sign=+sign;choice.finish=+finish;
  if(mode==='large')choice.large=true;
  if(layouts[mode]){
   if(choice.shape!==layouts[mode][2])return;
@@ -259,6 +386,8 @@ function restoreShare(){
  if(!location.hash.startsWith('#stand='))return;
  const next=readShare();
  if(!next){toast('Ссылка на стенд неполная. Выберите вариант в конструкторе.');return}
+ logoRevision++;
+ if(logo||logoStatus.textContent!==logoHelp)useLogo(null);
  changeMode(isLarge(next));state=next;
  selected=isLarge(state)?-1:presets.findIndex((_,i)=>shareUrl({...preset(i),brand:state.brand,color:state.color})===shareUrl(state));
  setPlan(false);refresh();
@@ -270,6 +399,7 @@ function restoreShare(){
 function shareStand(){
  open('Поделиться сборкой','<p>По ссылке откроется ваш стенд в 3D с выбранным оформлением, мебелью и сметой. Название на стенде будет видно получателю.</p><input id="shareUrl" aria-label="Ссылка на стенд" readonly><div class="buttons share-actions"><button class="btn" id="copyLink">Скопировать ссылку</button><button class="link" id="toEstimate">Моя смета</button></div><p role="status" id="copyStatus"></p>');
  const field=$('#shareUrl'),message=$('#copyStatus');
+ if(logo)inside.querySelector('p').append(' Загруженный логотип останется только у вас.');
  field.value=shareUrl(state);field.onclick=()=>field.select();
  $('#toEstimate').onclick=()=>$('#details').click();
  $('#copyLink').onclick=async()=>{
@@ -292,6 +422,7 @@ $('#details').onclick=()=>{
 $('#print').onclick=()=>{
  clearTimeout(typing);draw();
  $('#paper').innerHTML='<h2>Арт Актив · Аренда стенда</h2>'+(model?'<img src="'+host.querySelector('canvas').toDataURL()+'">':'')+summary(state)+'<p>+7 (495) 032-67-50</p>';
+ if(!model&&logo)$('#paper').prepend(logo);
  const image=$('#paper img');if(image)image.decode().then(()=>window.print());else window.print();
 };
 const stock=[
@@ -299,6 +430,7 @@ const stock=[
 ];
 $('#stock').innerHTML=stock.map(([id,name,url])=>'<a href="https://www.art-active24.ru/'+url+'/" target="_blank" rel="noopener"><img src="media/m'+id+'.jpg" loading="lazy" alt="">'+name+' ↗</a>').join('');
 $('#setHint').onclick=()=>{state.set=true;state.lounge=false;selected=-1;refresh()};
+window.addEventListener('afterprint',()=>$('#paper').replaceChildren());
 $('#getset').onclick=()=>{if(!state.set)$('#setHint').click();$('#builder').scrollIntoView()};
 $('#warehouseTabs').onclick=event=>{
  const tab=event.target.closest('button');
@@ -379,11 +511,11 @@ function gallery(slides,initial,onChange){
  viewer.querySelector('button:last-child').focus({preventScroll:true});
 }
 const ideas=[
- ['Остров','Островной стенд','Гости подходят с четырёх сторон. Покажем продукт в центре, а для переговоров выделим тихую зону сбоку.','mkn-1','Визуализация','Фермы, экраны, стойки и мебель для встреч.','Центральную колонну с логотипом, витрины и световые панели.'],
- ['Два этажа','Двухэтажный стенд','Внизу покажем продукцию, наверху устроим переговорную. Заранее уточним у площадки условия застройки.','cnc-1','Визуализация','Экраны, свет и мебель для обоих этажей.','Фасад, вывеску и отделку переговорной.'],
- ['Арт-объект','Стенд в форме продукта','Превратим упаковку или символ бренда в объёмную декорацию, к которой гости смогут подойти и сделать фото.','smk-1','Визуализация','Экраны, подсветку и оборудование для интерактива.','Объёмный макет, фактурные панели и фирменный декор.'],
+ ['Остров','Островной стенд','Гости подходят с четырёх сторон. Покажем продукт в центре, а для переговоров выделим тихую зону сбоку.','concept-island','Визуализация','Фермы, экраны, стойки и мебель для встреч.','Центральную колонну с логотипом, витрины и световые панели.'],
+ ['Два этажа','Двухэтажный стенд','Внизу покажем продукцию, наверху устроим переговорную. Заранее уточним у площадки условия застройки.','concept-deck','Визуализация','Экраны, свет и мебель для обоих этажей.','Фасад, вывеску и отделку переговорной.'],
+ ['Арт-объект','Стенд в форме продукта','Превратим упаковку или символ бренда в объёмную декорацию, к которой гости смогут подойти и сделать фото.','concept-can','Визуализация','Экраны, подсветку и оборудование для интерактива.','Объёмный макет, фактурные панели и фирменный декор.'],
  ['Павильон','Павильон на улице','Объединим под одной крышей зону демонстрации и место для общения с посетителями.','tecno','Фото · TECNO','Каркас, стойки и уличную мебель.','Покрытие с вашей графикой, флаги и навигацию.'],
- ['Лаунж','Лаунж для встреч','Оформим место, где можно присесть, обсудить предложение и посмотреть презентацию за кофе.','r-websoft-1','Фото · Websoft','Диваны, кресла, столы и экраны.','Фирменную стену, объёмный логотип и оформление столов.']
+ ['Лаунж','Лаунж для встреч','Оформим место, где можно присесть, обсудить предложение и посмотреть презентацию за кофе.','concept-lounge','Визуализация','Диваны, кресла, столы и экраны.','Фирменную стену, объёмный логотип и оформление столов.']
 ];
 let idea=0;
 function showIdea(i){
@@ -402,11 +534,16 @@ function showIdea(i){
 ideas.forEach(([name,,,file],i)=>{
  const b=document.createElement('button');
  b.innerHTML='<img loading="lazy" src="media/'+file+'.jpg" alt=""><span>'+name+'</span>';
- b.onclick=()=>showIdea(i);$('#ideas').append(b);
+ // Chrome can suppress the first synthetic click following a touch swipe.
+ b.onpointerup=e=>{
+  if(e.pointerType==='touch'&&e.isPrimary&&b.contains(document.elementFromPoint(e.clientX,e.clientY))&&idea!==i)showIdea(i);
+ };
+ b.onclick=()=>{if(idea!==i)showIdea(i)};$('#ideas').append(b);
 });
 $('#next').onclick=()=>showIdea(idea+1);$('#prev').onclick=()=>showIdea(idea-1);
 swipe($('#zoomProject'),delta=>showIdea(idea+delta));
 $('#project').addEventListener('keydown',e=>{
+ if(e.target.closest('#limit'))return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   e.preventDefault();showIdea(idea+(e.key==='ArrowRight'?1:-1));
   if(e.target.closest('#ideas'))$('#ideas').children[idea].focus({preventScroll:true});
@@ -435,6 +572,24 @@ document.querySelectorAll('[data-point]').forEach(button=>button.onclick=()=>{
 });
 const formHTML='<label>Телефон<input type="tel" required autocomplete="tel" maxlength="24" placeholder="+7 (___) ___-__-__"></label><button class="btn">Заказать звонок '+icon('arrow')+'</button><small role="status">Макет · отправка заявок отключена</small>';
 $('#final form').innerHTML=formHTML;
+function formatCallbackPhone(input,complete=false){
+ const value=input.value.trim();
+ if(!/^\+?[\d\s()\-]+$/.test(value))return;
+ const digits=value.replace(/\D/g,'');
+ if(!/^[78]\d{10}$/.test(digits)&&!(digits.length===10&&(complete||!/^([78]|\+)/.test(value))))return;
+ if(!complete&&input.selectionStart!==null&&input.selectionStart<input.value.length)return;
+ const number=digits.slice(-10);
+ input.value='+7 ('+number.slice(0,3)+') '+number.slice(3,6)+'-'+number.slice(6,8)+'-'+number.slice(8);
+}
+for(const form of document.querySelectorAll('form.callback')){
+ form.innerHTML='<div class="callback-row"><label><span class="phone-mark">'+icon('phone')+'</span><span class="phone-field"><span>Ваш телефон</span><input type="tel" required maxlength="24" autocomplete="tel" aria-label="Ваш телефон" placeholder="+7 (___) ___-__-__"></span></label><button class="btn" type="submit"></button></div><small role="status">Макет · отправка заявок отключена</small>';
+ const phone=form.querySelector('input'),submit=form.querySelector('button');
+ submit.textContent=form.dataset.action;
+ submit.insertAdjacentHTML('beforeend',icon('arrow'));
+ phone.addEventListener('input',()=>formatCallbackPhone(phone));
+ phone.addEventListener('change',()=>formatCallbackPhone(phone,true));
+ phone.addEventListener('blur',()=>formatCallbackPhone(phone,true));
+}
 // Preview only the hovered workshop. Touchscreens open the player on tap.
 const hoverVideo=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 let preview,hoverTimer;
@@ -443,14 +598,14 @@ function stopPreview(){
  if(!preview)return;
  preview.pause();preview.removeAttribute('src');preview.load();preview.remove();preview=null;
 }
-for(const card of document.querySelectorAll('#factory .movie')){
+for(const card of document.querySelectorAll('#factory .movie, .field-films .movie')){
  card.addEventListener('pointerenter',e=>{
   if(e.pointerType!=='mouse'||!hoverVideo.matches||modal.open)return;
   stopPreview();
   hoverTimer=setTimeout(()=>{
    const clip=document.createElement('video');
    clip.muted=true;clip.playsInline=true;clip.loop=true;clip.setAttribute('aria-hidden','true');
-   clip.src='media/workshop/'+card.dataset.video+'.mp4';
+   clip.src='media/workshop/'+card.dataset.video+'.mp4?v=1712';
    preview=clip;
    clip.addEventListener('playing',()=>{if(preview===clip)card.querySelector('img').after(clip)},{once:true});
    clip.play().catch(()=>{if(preview===clip)stopPreview()});
@@ -464,14 +619,15 @@ document.addEventListener('click',e=>{
  const card=e.target.closest('[data-video]');
  if(card){
   const video=card.dataset.video;
-  const file=video==='build'?'media/build':'media/workshop/'+video;
-  const title=card.querySelector('strong')?.textContent||'Сборка стенда';
+  const file='media/workshop/'+(video==='build'?'assembly-art':video);
+  const title=card.querySelector('strong')?.firstChild.textContent||'Сборка стенда';
   clearTimeout(hoverTimer);
+  if(preview&&preview.parentElement!==card)stopPreview();
   const player=preview||document.createElement('video');
   preview=null;
   player.removeAttribute('aria-hidden');player.controls=true;player.muted=true;
   player.playsInline=true;player.loop=false;player.poster=file+'.jpg';
-  if(!player.src)player.src=file+'.mp4'+(video==='build'?'?v=bea2b2d45532':'');
+  if(!player.src)player.src=file+'.mp4?v=1712';
   open(title,'');inside.append(player);
   player.currentTime=0;
   player.play().catch(()=>{});
@@ -484,11 +640,16 @@ document.addEventListener('click',e=>{
  if(btn){
   let copy='Уточним дату, площадь и предложим подходящий комплект.';
 
-  if(btn.closest('#project'))copy=ideas[idea][0]+'. После звонка подготовим проектное предложение с эскизом, планировкой и сметой аренды.';
-  if(btn.closest('#builder'))copy=(isLarge(state)?layoutName(state)+' · ':'')+(state.truss?'Фермы · '+trusses[state.truss][0]+' · ':'')+size(state)+', '+(state.shape===3?'без стен':materials[state.wall][0])+' · '+money(quote(state).total)+' за мероприятие. Уточним сроки, монтаж и доставку.';
-  if(btn.closest('#furniture'))copy='Проверим свободную мебель и уточним, какие позиции войдут в аренду без доплаты.';
+  if(btn.closest('#project'))copy=ideas[idea][0]+'. '+($('#limit input:checked').value?'Бюджет — '+$('#limit input:checked').value.toLowerCase():'Бюджет обсудим вместе')+'. После звонка подготовим проектное предложение с эскизом, планировкой и сметой аренды.';
+  if(btn.closest('#builder'))copy=(isLarge(state)?layoutName(state)+' · ':'')+(state.truss?'Фермы · '+trusses[state.truss][0]+' · ':'')+size(state)+', '+(state.shape===3?'без стен':materials[state.wall][0])+' · ориентир '+money(quote(state).total)+' за мероприятие. '+(requests(state).length?'Отдельно рассчитаем — '+requests(state).join(', ')+'. ':'')+'Уточним сроки, монтаж и доставку.';
+  if(btn.closest('.question'))copy='Расскажите о выставке и вашей задаче. Поможем выбрать размер, материалы и оборудование.';
   open(btn.dataset.lead,'<p>'+copy+'</p><form>'+formHTML+'</form>');inside.querySelector('input').focus();
  }
+});
+$('#top').addEventListener('input',e=>{
+ if(!e.target.matches('form input[type="tel"][aria-invalid]'))return;
+ e.target.removeAttribute('aria-invalid');
+ e.target.form.querySelector('small').textContent='Макет · отправка заявок отключена';
 });
 $('#top').addEventListener('submit',e=>{
  e.preventDefault();const input=e.target.querySelector('input'),digits=input.value.replace(/\D/g,'');

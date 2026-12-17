@@ -43,11 +43,26 @@ function createStand(host, showcase=false) {
   });
   const a=plane(p,w,d,x,y,z,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));a.rotation.x=-Math.PI/2;
  }
- function art(w,h,base,accent,label,kind='wall',wooden=false){
+ let graphic=null;
+ function paintLogo(c,x,y,width,height){
+  const scale=Math.min(width/graphic.width,height/graphic.height);
+  const w=graphic.width*scale,h=graphic.height*scale;
+  c.drawImage(graphic,x-w/2,y-h/2,w,h);
+ }
+ function art(w,h,base,accent,label,kind='wall',wooden=false,finish=0){
   const map=canvasMap(1024,Math.round(1024*h/w),(c,W,H)=>{
    let grad=c.createLinearGradient(0,0,W,H);grad.addColorStop(0,base);grad.addColorStop(1,accent);
    c.fillStyle=kind==='desk'?'#fcfcff':grad;c.fillRect(0,0,W,H);
-   if(kind==='wall'||kind==='screen'){
+   if(finish){
+    c.fillStyle=finish===1&&!wooden?'#f4f4f8':wooden&&finish===2?'#d8ad7b':base;
+    c.fillRect(0,0,W,H);
+    if(wooden&&finish===2){
+     for(let i=0;i<320;i++){
+      c.fillStyle=i%3?'#6c35130d':'#fff4d726';
+      c.fillRect((i*379)%W,0,1+i%4,H);
+     }
+    }
+   }else if(kind==='wall'||kind==='screen'){
     c.save();c.scale(W,H);
     for(let i=0;i<5;i++){
      c.fillStyle=['#ffffff18','#24115739','#ffffff22',kind==='screen'?'#f68d38':'#ffb928','#ffffff'][i];
@@ -55,13 +70,36 @@ function createStand(host, showcase=false) {
     }c.restore();
    }
    if(!label)return;
-   c.fillStyle=kind==='desk'?base:'#fff';
+   c.fillStyle=kind==='desk'||(finish===1&&!wooden)||(finish===2&&wooden)?base:'#fff';
    c.textAlign='center';c.textBaseline='middle';
    const y=kind==='wall'?H*.245:H*.5;
    c.font='800 '+Math.min(kind==='fascia'?H*.61:145,H*.34)+'px "Golos Text",sans-serif';
+   if(graphic&&kind!=='screen'){
+    paintLogo(c,W*(wooden?.59:.5),y,W*(wooden?.64:.80),H*(kind==='wall'?.39:.77));
+    return;
+   }
    c.fillText(label,W*(wooden?.59:.5),y,W*(wooden?.64:.80));
   });
   return new T.MeshBasicMaterial({map});
+ }
+ // Spaced alpha-cut letter faces create depth while retaining the browser's Cyrillic font.
+ function lettering(g,width,y,z,brand,sign,light){
+  const map=canvasMap(1024,256,(c,W,H)=>{
+   if(graphic){paintLogo(c,W/2,H/2,W*.92,H*.9);return}
+   c.font='800 180px "Golos Text",sans-serif';c.fillStyle='white';
+   c.textAlign='center';c.textBaseline='middle';c.fillText(brand,W/2,H/2,W*.92);
+  });
+  const h=width/4;
+  if(sign===2){
+   const halo=canvasMap(1024,256,c=>{
+    c.shadowColor='#69ffff';c.shadowBlur=32;
+    for(let i=0;i<5;i++)c.drawImage(map.image,0,0);
+   });
+   plane(g,width,h,0,y,z+.001,new T.MeshBasicMaterial({map:halo,transparent:true,depthWrite:false}));
+  }
+  const edge=new T.MeshBasicMaterial({map,alphaTest:.45,color:sign===2?0x54eefb:0x363047});
+  for(let i=0;i<12;i++)plane(g,width,h,0,y,z+.003+i*.005,edge);
+  plane(g,width,h,0,y,z+.064,new T.MeshBasicMaterial({map,alphaTest:.45,color:!graphic&&light&&sign!==2?ink:white}));
  }
  function plant(p,x,z,scale=1){
   const g=group(p,x,0,z);g.scale.setScalar(scale);
@@ -148,7 +186,7 @@ function createStand(host, showcase=false) {
   }
   const map=canvasMap(2048,124,(c,w,t)=>{
    c.fillStyle=owner;c.fillRect(0,0,w,t);c.fillStyle='white';c.font='bold 69px "Golos Text"';
-   for(let i=0;i<4;i++){c.fillText(brand,34+i*512,88,374);c.fillStyle='#ffbb2a';c.fillRect(446+i*512,44,31,31);c.fillStyle='white'}
+   for(let i=0;i<4;i++){if(graphic)paintLogo(c,221+i*512,88,374,130);else c.fillText(brand,34+i*512,88,374);c.fillStyle='#ffbb2a';c.fillRect(446+i*512,44,31,31);c.fillStyle='white'}
   });
   const mat=new T.MeshBasicMaterial({map});
   mesh(model,new T.CylinderGeometry(radius,radius,.72,80,1,true),new T.MeshBasicMaterial({color:owner,side:T.BackSide}),0,h-.80,0);
@@ -180,14 +218,15 @@ function createStand(host, showcase=false) {
   const rods=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,8),frame,transforms.length);
   transforms.forEach((m,i)=>rods.setMatrixAt(i,m));rods.computeBoundingBox();model.add(rods);
  }
- function island(base,accent,brand){
+ function island(base,accent,brand,sign){
   softShadow(model,0,0,2.4,2.4);
   box(model,1.22,2.83,1.22,0,1.425,0,ink);
   box(model,1.31,.09,1.31,0,.065,0,base);
   box(model,1.29,.07,1.29,0,2.82,0,white);
   for(let n=0;n<4;n++){
    const face=group(model,0,0,0,n*Math.PI/2);
-   plane(face,1.13,2.59,0,1.44,.617,art(1.13,2.59,base,accent,brand));
+   plane(face,1.13,2.59,0,1.44,.617,art(1.13,2.59,base,accent,sign?'':brand));
+   if(sign)lettering(face,1.08,2.10,.621,brand,sign,false);
    for(const edge of [-1,1])box(face,.022,2.64,.025,.57*edge,1.435,.626,new T.MeshBasicMaterial({color:0xe1ffff}));
    for(let j=0;j<5;j++)box(face,.027,1.31,.042,-.49+.054*j,.82,.643,wood);
   }
@@ -207,6 +246,7 @@ function createStand(host, showcase=false) {
   }
  }
  function build(s){
+  graphic=s.logo||null;
   if(model){
    model.traverse(o=>{if(o.isMesh){if(o.isInstancedMesh)o.dispose();o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});
    scene.remove(model);
@@ -224,7 +264,11 @@ function createStand(host, showcase=false) {
    const g=group(model,x,0,z,ry);
    const depth=s.wall===2?.14:.062;
    box(g,length,H,depth,0,H/2,-depth/2,white);
-   plane(g,length,H,0,H/2,.002,art(length,H,base,accent,main&&!showcase?brand:'','wall',s.wall===2));
+   plane(g,length,H,0,H/2,.002,art(length,H,base,accent,main&&!showcase&&!s.sign?brand:'','wall',s.wall===2,s.finish));
+   if(main&&s.sign){
+    const mount=group(g,s.wall===2?length*.09:0,H*.75,.065);
+    lettering(mount,Math.min(length*(s.wall===2?.66:.84),3.6),0,0,brand,s.sign,s.finish===1&&s.wall===1||s.finish===2&&s.wall===2);
+   }
    if(s.wall===1){
     for(let i=0;i<=length;i++)box(g,.049,H,.065,i-length/2,H/2,.021,metal);
     for(let y of [.035,H-.035])box(g,length,.07,.07,0,y,.018,metal);
@@ -263,7 +307,7 @@ function createStand(host, showcase=false) {
    plant(model,hw-.47,hd-.52,.99);
    plant(model,-hw+.52,-hd+.65,1.45);
   }
-  if(s.layout==='island')island(base,accent,brand);
+  if(s.layout==='island')island(base,accent,brand,s.sign);
   if(s.layout==='lounge')sofa(-hw*.32,-hd+.86,base,accent);
   if(s.tv){
    const screen=group(model,0,0,s.layout==='island'?hd+.576:0);

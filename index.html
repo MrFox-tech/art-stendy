@@ -9,13 +9,13 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="dev-frame/frame.css?v=1f1485013250">
 <link rel="stylesheet" href="preview-header.css?v=0457dd8cfa8f">
-<link rel="stylesheet" href="style.css?v=446eccc944f4">
+<link rel="stylesheet" href="style.css?v=cc945024be9f">
 <script defer src="dev-frame/frame.js?v=574396e8d2f5"></script>
 <script defer src="dev-frame/navigation.js?v=3694f8f8284c"></script>
 <script defer src="preview-header.js?v=0463c283b34f"></script>
 <script defer src="three.min.js?v=170c6789f432"></script>
-<script defer src="scene.js?v=51eb99557914"></script>
-<script defer src="app.js?v=550015bf7de8"></script>
+<script defer src="scene.js?v=10f9705f8211"></script>
+<script defer src="app.js?v=b06c20a3537b"></script>
 </head>
 <body>
 <div id="art-preview" class="art-frame"></div>
@@ -42,7 +42,7 @@
   <p><strong>«Арт Актив» — собственник стендов, мебели и&nbsp;техники.</strong> Сдаём их в аренду напрямую, без&nbsp;посредников.</p>
   <div class="bonus"><svg><use href="#gift"/></svg>Часть мебели — за 0 ₽ со стендом</div>
   <div class="buttons"><a class="btn" href="#builder"><svg><use href="#cube"/></svg>Собрать стенд</a><a class="btn white" href="#project">Застройка по проекту <svg><use href="#arrow"/></svg></a></div>
-  <div class="contact"><a href="tel:+74950326750"><svg><use href="#phone"/></svg>+7 (495) 032-67-50</a><button type="button" class="link" data-lead="Подобрать стенд">Перезвоните мне</button></div>
+  <form class="callback" aria-label="Подобрать стенд" data-action="Перезвоните мне"></form>
  </div>
  <div class="hero-scene">
   <div class="illustration"><img src="media/hero.png" alt="Проект стенда «Арт Актив» с ресепшеном, подсветкой и зоной переговоров">
@@ -52,7 +52,7 @@
     <button data-point="set"><i><svg aria-hidden="true"><use href="#plusIcon"/></svg></i>Своя мебель</button>
    </div>
   </div>
-  <button class="watch" data-video="build"><svg><use href="#play"/></svg>Как собираем стенд <small>0:20</small></button>
+  <button class="watch" data-video="build"><svg><use href="#play"/></svg>Как собираем стенд <small>0:15</small></button>
  </div>
 </section>
 <section class="block" id="builder">
@@ -74,11 +74,11 @@
    </div>
    <div class="budget">
     <div class="total">
-     <div><small>За мероприятие · демо</small><strong id="total" aria-live="polite"></strong></div>
+     <div><small>Ориентир · демо</small><strong id="total" aria-live="polite"></strong></div>
      <button id="details" class="outline" aria-haspopup="dialog"><svg><use href="#estimateIcon"/></svg>Смета</button>
      <button class="btn" data-lead="Уточнить стоимость аренды">Уточнить цену <svg><use href="#arrow"/></svg></button>
     </div>
-    <div class="included"><button id="setHint" class="link"></button><small>Доставка и монтаж отдельно</small></div>
+    <p id="quoteNote" role="status" hidden></p><div class="included"><button id="setHint" class="link"></button><small>Доставка и монтаж отдельно</small></div>
    </div>
    <div class="tools"><button id="share" class="link"><svg><use href="#shareIcon"/></svg>Поделиться</button><button class="link" id="print">Печать</button></div>
   </div>
@@ -90,13 +90,66 @@
     <p id="trussText" aria-live="polite"></p>
    </div>
    <div class="step" id="shapeStep"><h3>Расположение стен</h3><div id="shapes" class="selects"></div></div>
-   <div class="step" id="materialStep"><h3>Материал стен</h3><div id="walls"></div><p id="economy"></p></div>
-   <div class="step"><h3>Оформление</h3><div class="brand"><input aria-label="Название на стенде" id="brand" maxlength="24" placeholder="Ваш бренд" autocomplete="off"><div id="colors"></div></div></div>
+   <div class="step" id="materialStep"><h3>Материал стен</h3><div id="walls"></div><p id="economy"></p>
+    <div id="finishStep" hidden><h3>Отделка стен</h3><div class="selects" id="finishes"></div></div></div>
+   <div class="step"><h3>Оформление</h3><div class="brand"><input aria-label="Название на стенде" id="brand" maxlength="24" placeholder="Ваш бренд" autocomplete="off"><div id="colors"></div></div>
+    <div class="logo-tools">
+     <input id="logoFile" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden>
+     <button type="button" class="outline" id="pickLogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Загрузить логотип</span></button>
+     <canvas id="logoPreview" width="120" height="72" aria-label="Ваш логотип" hidden></canvas>
+     <button type="button" class="link" id="removeLogo" hidden>Удалить</button>
+    </div>
+    <p id="logoStatus" role="status">PNG или JPG до 5 МБ. Файл остаётся в браузере.</p>
+    <div id="signStep"><h3>Логотип</h3><div class="selects" id="signs"></div><p id="signNote"></p></div>
+   </div>
    <div class="step"><h3>Мебель и оборудование</h3><div id="extras"></div></div>
    <small class="note">Тестовые цены и комплект. Доставку, монтаж и услуги площадки считаем отдельно.</small>
   </div>
  </div>
- <div class="question"><a href="#truss" id="switchLarge" class="link">Крупные стенды и фермы <svg><use href="#arrow"/></svg></a><span>Нужен другой размер или несколько зон?</span><a href="#project" class="link">Обсудить свой проект <svg><use href="#arrow"/></svg></a></div>
+ <div class="question">
+  <a href="#truss" id="switchLarge" class="link">Крупные стенды и фермы <svg><use href="#arrow"/></svg></a>
+  <a class="link" href="https://www.art-active24.ru/mobilnye-stendy/" target="_blank" rel="noopener">Мобильные стенды и ролл-апы <svg><use href="#arrow"/></svg></a>
+  <button class="outline" data-lead="Помочь с выбором стенда">Не знаю, какой стенд выбрать</button>
+ </div>
+</section>
+<section id="factory" class="block">
+ <div class="over">Собственное производство</div><h2>Что делаем сами</h2>
+ <div class="factory-grid">
+  <button type="button" class="movie" data-video="factory" data-caption="Печать, раскрой, пошив и фрезеровка в наших цехах." aria-haspopup="dialog">
+   <img src="media/workshop/factory.jpg?v=1712" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:15</span>
+   <strong>Как мы работаем</strong>
+  </button>
+  <button type="button" class="movie" data-video="cnc" data-caption="Вырезаем детали на станке с ЧПУ. Делаем подиумы, пандусы и фигурный декор." aria-haspopup="dialog">
+   <img src="media/workshop/cnc.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:07</span>
+   <strong>Столярный цех и фрезеровка</strong>
+  </button>
+  <button type="button" class="movie" data-video="print" data-caption="Печатаем графику для стен и стоек, наносим защитную плёнку." aria-haspopup="dialog">
+   <img src="media/workshop/print.jpg?v=1712" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:10</span>
+   <strong>Печать и ламинация</strong>
+  </button>
+  <button type="button" class="movie" data-video="film" data-caption="Вырезаем логотипы и надписи из плёнки для оформления стенда." aria-haspopup="dialog">
+   <img src="media/workshop/film.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:12</span>
+   <strong>Плоттерная резка</strong>
+  </button>
+  <button type="button" class="movie" data-video="fabric" data-caption="Переносим рисунок на полотно для текстильных стендов." aria-haspopup="dialog">
+   <img src="media/workshop/fabric.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:11</span>
+   <strong>Печать на ткани</strong>
+  </button>
+  <button type="button" class="movie" data-video="sewing" data-caption="Раскраиваем ткань и шьём текстильный декор по размерам стенда." aria-haspopup="dialog">
+   <img src="media/workshop/sewing.jpg" width="1280" height="720" loading="lazy" alt="">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:08</span>
+   <strong>Раскрой и пошив</strong>
+  </button>
+ </div>
+ <div class="factory-photos">
+  <article><img src="media/stoyki-jinro.jpg" alt="Экраны в брендированной зоне" loading="lazy"><h3>Электроника</h3><p>Встраиваем экраны, настраиваем свет и интерактив.</p></article>
+  <article><img src="media/svet-bukvy-ar.jpg" alt="Световые буквы" loading="lazy"><h3>Макеты и объёмные буквы</h3><p>Моделируем детали, собираем вывески с подсветкой.</p></article>
+ </div>
 </section>
 <section id="furniture" class="block">
  <div class="over">Всё в одном месте</div>
@@ -110,7 +163,7 @@
  </div>
  <div id="stock"></div>
  <div class="gift"><svg><use href="#gift"/></svg><div><h3>Стол и два стула за 0 ₽</h3><p>Пример бесплатного комплекта в конструкторе. Состав уточним на ваши даты.</p></div><button class="btn white" id="getset">Добавить в стенд <svg><use href="#arrow"/></svg></button></div>
- <div class="contact"><a href="tel:+74950326750"><svg><use href="#phone"/></svg>+7 (495) 032-67-50</a><button class="link" data-lead="Подобрать мебель к стенду">Подобрать мебель</button></div>
+ <div class="furniture-help"><div><h3>Нужна помощь с мебелью?</h3><p>Подберём комплект под размер стенда и число гостей.</p></div><form class="callback" aria-label="Подобрать мебель к стенду" data-action="Подобрать мебель"></form></div>
 </section>
 <section class="block project" id="project" aria-labelledby="projectTitle">
  <div class="over">Индивидуальная застройка</div>
@@ -137,6 +190,16 @@
     <div class="project-option"><svg><use href="#cube"/></svg><div><b>Дадим в аренду</b><p id="ideaRent"></p></div></div>
     <div class="project-option"><svg><use href="#pencilIcon"/></svg><div><b>Изготовим под вас</b><p id="ideaCustom"></p></div></div>
    </div>
+   <fieldset class="estimate-range" id="limit">
+    <legend>Разработаем стенд под ваш бюджет</legend>
+    <div class="budget-options">
+     <label><input type="radio" name="budget" value="До 150 000 ₽"><span>До 150 тыс. ₽</span></label>
+     <label><input type="radio" name="budget" value="150 000–300 000 ₽"><span>150–300 тыс. ₽</span></label>
+     <label><input type="radio" name="budget" value="300 000–500 000 ₽"><span>300–500 тыс. ₽</span></label>
+     <label><input type="radio" name="budget" value="Более 500 000 ₽"><span>Более 500 тыс. ₽</span></label>
+     <label><input type="radio" name="budget" value="" checked><span>Бюджет пока не определён</span></label>
+    </div>
+   </fieldset>
    <div class="project-actions">
     <button class="btn" data-lead="Запросить индивидуальный эскиз">Запросить эскиз и смету <svg><use href="#arrow"/></svg></button>
     <button id="similar" class="outline"><svg><use href="#cube"/></svg>Собрать похожий в 3D</button>
@@ -178,54 +241,45 @@
   </article>
  </div>
 </section>
-<section id="factory" class="block">
- <div class="over">Собственное производство</div><h2>Что делаем сами</h2>
- <div class="factory-grid">
-  <button type="button" class="movie" data-video="factory" data-caption="Печать, раскрой, пошив и фрезеровка в наших цехах." aria-haspopup="dialog">
-   <img src="media/workshop/factory.jpg" width="1280" height="720" loading="lazy" alt="">
-   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:20</span>
-   <strong>Как мы работаем</strong>
-  </button>
-  <button type="button" class="movie" data-video="cnc" data-caption="Вырезаем детали на станке с ЧПУ. Делаем подиумы, пандусы и фигурный декор." aria-haspopup="dialog">
-   <img src="media/workshop/cnc.jpg" width="1280" height="720" loading="lazy" alt="">
-   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:07</span>
-   <strong>Столярный цех</strong>
-  </button>
-  <button type="button" class="movie" data-video="print" data-caption="Печатаем графику для стен и стоек, наносим защитную плёнку." aria-haspopup="dialog">
-   <img src="media/workshop/print.jpg" width="1280" height="720" loading="lazy" alt="">
+<section class="block field-films" id="installation">
+ <div class="over">Видео</div><h2>От мастерской до площадки</h2>
+ <div class="case-list">
+  <button type="button" class="movie" data-video="metal" data-caption="Обработка металла и сварка рамы. Иллюстрация процесса из видеобанка Pexels." aria-haspopup="dialog">
+   <img src="media/workshop/metal.jpg" width="850" height="567" alt="" loading="lazy">
    <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:10</span>
-   <strong>Печать и ламинация</strong>
+   <strong>Слесарные работы<small>Пример процесса · Pexels</small></strong>
   </button>
-  <button type="button" class="movie" data-video="film" data-caption="Вырезаем логотипы и надписи из плёнки для оформления стенда." aria-haspopup="dialog">
-   <img src="media/workshop/film.jpg" width="1280" height="720" loading="lazy" alt="">
-   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:12</span>
-   <strong>Плоттерная резка</strong>
-  </button>
-  <button type="button" class="movie" data-video="fabric" data-caption="Переносим рисунок на полотно для текстильных стендов." aria-haspopup="dialog">
-   <img src="media/workshop/fabric.jpg" width="1280" height="720" loading="lazy" alt="">
-   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:11</span>
-   <strong>Печать на ткани</strong>
-  </button>
-  <button type="button" class="movie" data-video="sewing" data-caption="Раскраиваем ткань и шьём текстильный декор по размерам стенда." aria-haspopup="dialog">
-   <img src="media/workshop/sewing.jpg" width="1280" height="720" loading="lazy" alt="">
-   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:08</span>
-   <strong>Раскрой и пошив</strong>
+  <button type="button" class="movie" data-video="rig-art" data-caption="Монтаж в Сколково. Сборка ферм, установка оборудования и проверка света перед открытием площадки." aria-haspopup="dialog">
+   <img src="media/workshop/rig-art.jpg" width="960" height="540" alt="" loading="lazy">
+   <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:15</span>
+   <strong>Монтаж ферм и света<small>Сколково · подготовка зала</small></strong>
   </button>
  </div>
- <div class="factory-photos">
-  <article><img src="media/stoyki-jinro.jpg" alt="Экраны в брендированной зоне" loading="lazy"><h3>Электроника</h3><p>Встраиваем экраны, настраиваем свет и интерактив.</p></article>
-  <article><img src="media/svet-bukvy-ar.jpg" alt="Световые буквы" loading="lazy"><h3>Макеты и объёмные буквы</h3><p>Моделируем детали, собираем вывески с подсветкой.</p></article>
- </div>
+</section>
+<section class="block process">
+ <div class="over">От заявки до выставки</div><h2>Как проходит застройка</h2>
+ <ol>
+  <li><h3>Обсуждаем площадку</h3><p>Уточняем даты, площадь, открытые стороны и бюджет. Проверяем требования павильона к застройке и монтажу.</p></li>
+  <li><h3>Согласуем эскиз</h3><p>Показываем расстановку и смету. Отдельно обсуждаем сроки, условия оплаты и стоимость рабочего 3D-проекта.</p></li>
+  <li><h3>Готовим стенд</h3><p>Сверяем макеты с брендбуком, печатаем графику, собираем конструкции и комплектуем мебель.</p></li>
+  <li><h3>Монтируем на месте</h3><p>Согласуем время заезда, устанавливаем стенд и проверяем технику. После выставки разбираем и вывозим оборудование.</p></li>
+ </ol>
 </section>
 <section class="block faq" id="faq">
- <h2>Вопросы об аренде</h2>
+ <div class="faq-intro">
+  <h2>Вопросы об аренде</h2>
+  <img src="media/showcase/city-stand.jpg?v=5" width="800" height="600" loading="lazy" alt="Гости городского праздника оставляют надписи на стенде «Экология будущего»">
+ </div>
+ <div>
  <details><summary>Чем баннер отличается от Octanorm и ДСП?</summary><p>Баннер натягиваем на каркас. Это самый доступный вариант для крупной графики без стыков. У Octanorm панели разделены алюминиевыми стойками. ДСП подойдёт для объёмных деталей и индивидуальной отделки. В конструкторе можно сравнить все три варианта при одной планировке.</p></details>
- <details><summary>Можно взять в аренду только мобильный стенд?</summary><p>Да. Для небольшой зоны можно подобрать ролл-ап, поп-ап или пресс-волл с промостойкой. Для встреч добавим стол, стулья и буклетницу.</p></details>
+ <details><summary>Можно взять в аренду только мобильный стенд?</summary><p>Да. В <a href="https://www.art-active24.ru/mobilnye-stendy/" target="_blank" rel="noopener">каталоге мобильных стендов</a> можно подобрать ролл-ап, поп-ап или пресс-волл с промостойкой. Для встреч добавим стол, стулья и буклетницу.</p></details>
  <details><summary>Что входит в стоимость выставочного стенда?</summary><p>В расчёте видны аренда каркаса и выбранного оборудования, покрытие пола и печать. Доставка, монтаж, демонтаж и услуги выставочного комплекса зависят от площадки. Их уточним перед заказом.</p></details>
  <details><summary>Что нужно для проектирования?</summary><p>Для начала достаточно телефона. На звонке уточним даты, площадь, открытые стороны, задачи и бюджет. Если уже есть план павильона или готовый дизайн, договоримся, как его передать.</p></details>
+ <details><summary>Когда будет готов стенд и какие документы понадобятся?</summary><p>Пришлите даты выставки и регламент площадки. По ним уточним срок изготовления, окна монтажа и демонтажа, перечень документов для аккредитации и расходы на услуги площадки.</p></details>
+ </div>
 </section>
 <section id="final" class="block">
- <div><h2>Подготовим эскиз<br>и смету аренды</h2><p>Обсудим вашу площадку и покажем, что можно взять из парка, а что изготовим специально.</p><div class="contact"><a href="tel:+74950326750"><svg><use href="#phone"/></svg>+7 (495) 032-67-50</a></div></div>
+ <div><h2>Подготовим эскиз<br>и смету аренды</h2><p>Обсудим вашу площадку и покажем, что можно взять из парка, а что изготовим специально.</p><div class="contact"><a class="call-direct" href="tel:+74950326750"><svg><use href="#phone"/></svg>+7 (495) 032-67-50</a></div></div>
  <form data-kind="Эскиз и смета"></form>
 </section>
 <dialog id="modal" aria-labelledby="modalName"><button class="x" aria-label="Закрыть">×</button><h2 id="modalName"></h2><div id="inside"></div></dialog>
